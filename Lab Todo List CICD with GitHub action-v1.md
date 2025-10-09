@@ -1380,15 +1380,50 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
+``plaintext
 # แนบรูปผลการทดลองที่นี่
 
-``` 
+![messageImage_1759980717923](https://github.com/user-attachments/assets/543163cd-c087-4e82-a3a9-f375d83e16e8)
+
+``
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
 
+1. Health check (โค้ด: `app/routes.py::health_check`)
+     - พฤติกรรม: ตรวจสอบการเชื่อมต่อฐานข้อมูลด้วย `db.session.execute(db.text('SELECT 1'))`.
+     - Input/Output: GET /api/health → 200 กับ `{'status':'healthy','database':'connected'}` เมื่อ DB ตอบ หรือ 503 กับ `{'status':'unhealthy','database':'disconnected','error':...}` เมื่อเกิดข้อผิดพลาด
+     - เทสต์ที่จับคู่:
+         - `TestHealthCheck.test_health_endpoint_success` — ยืนยัน happy path (200 + healthy)
+         - `TestHealthCheck.test_health_endpoint_database_error` (ใช้ `@patch('app.routes.db.session.execute')`) — mock ให้เกิด Exception แล้วยืนยันว่า endpoint คืน 503 และสถานะเป็น `unhealthy`
+     - กรณีขอบเขต: DB intermittent failure → ควรคืน 503; หลีกเลี่ยงการรั่วของ stacktrace ใน response
+
+2. Create todo (โค้ด: `app/routes.py::create_todo`)
+     - พฤติกรรม: รับ JSON body (ต้องมี `title`), สร้าง `Todo`, commit แล้วคืน 201 พร้อม `data` ของ todo; หากไม่มี title คืน 400; ถ้า DB write ผิดพลาด rollback แล้วคืน 500
+     - Input/Output: POST /api/todos JSON {title, description?} → 201 + created todo หรือ 400/500 + error
+     - เทสต์ที่จับคู่:
+         - `TestTodoAPI.test_create_todo_with_full_data` — happy path ตรวจว่าข้อมูลถูกสร้างและค่าพื้นฐาน (`completed` เป็น False)
+         - `TestTodoAPI.test_create_todo_without_title` — validation path คืน 400 และมีข้อความ 'Title is required'
+         - `TestTodoAPI.test_create_todo_database_error` (mock commit ให้โยน `SQLAlchemyError`) — ยืนยันว่าแอพคืน 500 และ rollback ถูกเรียก
+     - กรณีขอบเขต: malformed JSON, concurrent inserts, constraint errors → ควรแปลงเป็น error 4xx/5xx ที่ชัดเจน
+
+3. Get todos (โค้ด: `app/routes.py::get_todos`)
+     - พฤติกรรม: ดึงรายการทั้งหมดเรียงตาม `created_at.desc()` แล้วคืน JSON ที่มี `success`, `data`, `count` หรือคืน 500 เมื่อเกิด `SQLAlchemyError`
+     - Input/Output: GET /api/todos → 200 + list (ใหม่สุดก่อน) หรือ 500 + error
+     - เทสต์ที่จับคู่:
+         - `TestTodoAPI.test_get_empty_todos` — เมื่อ DB ว่าง ควรได้ `count == 0` และ `data == []`
+         - `TestTodoAPI.test_get_all_todos_ordered` — สร้างหลาย todos แล้วยืนยันว่า order เป็น newest-first
+         - `TestTodoAPI.test_get_todos_database_error` (mock `Todo.query`) — ยืนยันว่าเมื่อสอบถาม DB ผิดพลาด แอพคืน 500
+     - กรณีขอบเขต: ปริมาณข้อมูลมากควรพิจารณา pagination; timezone ของ timestamps ควรถูก normalize
+
+4. Model serialization (โค้ด: `app/models.py::Todo.to_dict` และ `__repr__`)
+     - พฤติกรรม: `to_dict()` คืน dict ที่ใช้ใน API responses (id, title, description, completed, created_at, updated_at เป็น ISO string), `__repr__` สำหรับ debugging
+     - เทสต์ที่จับคู่:
+         - `TestTodoModel.test_todo_to_dict` — ยืนยันฟิลด์สำคัญทั้งหมดและรูปแบบ timestamp
+         - `TestTodoModel.test_todo_repr` — ยืนยันว่า `repr()` มีข้อมูลที่คาดหวัง
+
+สรุปสั้น ๆ: แต่ละเทสต์จับคู่กับ contract ของ endpoint/เมธอด (inputs, outputs, error modes) — เทสต์ happy path, validation path และ DB error path ถูกครอบคลุม ซึ่งช่วยให้ behavior ของ API คงที่และปลอดภัยเมื่อ deploy ใน CI/CD
 
 ```
 
@@ -2124,13 +2159,13 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [✔] สร้าง GitHub repository และ clone ลงเครื่อง
+- [✔] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [✔] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [✔] สร้าง Dockerfile ที่ optimize แล้ว
+- [✔] สร้าง docker-compose.yml ที่แยก services
+- [✔] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [✔] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
 - [ ] Deploy ไปยัง Render สำเร็จ
 - [ ] Deploy ไปยัง Railway สำเร็จ
 - [ ] ทดสอบ API endpoints บน production
@@ -2142,15 +2177,24 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+   - แยก Database และแอพเป็น containers ทำให้ดูแลง่าย, scale ได้, ปลอดภัยขึ้น และรองรับ deployment ที่ยืดหยุ่น — แต่ต้องระวังเรื่อง persistence, health checks, และการไม่ expose DB ให้สาธารณะใน production.
    - Multi-stage build มีประโยชน์อย่างไร?
+   - ลดขนาด image และเอาเครื่องมือ build ออก (เบาและปลอดภัยขึ้น)
+ผลิต artifacts แบบ reproducible (เช่น wheel) และเร่ง CI ด้วย layer cache
+แยก build กับ runtime ชัดเจน → ดูแลง่าย
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
-
+   - เผยช่องว่างของการทดสอบ (เห็นไฟล์/ฟังก์ชันที่ไม่ถูกทดสอบ)
+ช่วยป้องกัน regression เมื่อตั้งเกณฑ์ใน CI (เช่น fail ถ้า < 90%)
+ระวัง: ตัวเลขสูงไม่เท่าคุณภาพ — เขียน tests ที่ meaningful
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+   - Health check endpoint สำคัญเพราะ orchestrator ใช้ตรวจ readiness/liveness → ช่วยไม่ให้ส่งทราฟฟิคไปยัง instance ที่ยังไม่พร้อมหรือค้าง
+(แยกระหว่าง liveness กับ readiness; ตรวจแบบเบา เช่น SELECT 1 / pg_isready)
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
-
+   - Render: เหมาะ production — มี managed DB, internal networking, control มากกว่า
+Railway: เหมาะ prototyping/เร็วขึ้น — auto-provision ง่าย แต่ฟีเจอร์บางอย่างจำกัดใน free tier
 
 ---
 
