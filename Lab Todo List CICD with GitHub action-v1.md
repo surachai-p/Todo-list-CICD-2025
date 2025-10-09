@@ -1918,13 +1918,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
-- [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
-- [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [ ✓ ] Render Database สร้างเสร็จและสถานะ "Available"
+- [ ✓ ] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [ ✓ ] Railway Database และ Web Service ทำงานปกติ
+- [ ✓ ] สร้าง GitHub Secrets ครบ 5 ตัว
+- [ ✓ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
+- [ ✓ ] URL ไม่มี `/` ท้าย
+- [ ✓ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2145,18 +2145,18 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [ ✓ ] สร้าง GitHub repository และ clone ลงเครื่อง
+- [ ✓ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [ ✓ ] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [ ✓ ] สร้าง Dockerfile ที่ optimize แล้ว
+- [ ✓ ] สร้าง docker-compose.yml ที่แยก services
+- [ ✓ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [ ✓ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [ ✓ ] Deploy ไปยัง Render สำเร็จ
+- [ ✓ ] Deploy ไปยัง Railway สำเร็จ
+- [ ✓ ] ทดสอบ API endpoints บน production
+- [ ✓ ] Health checks ทำงานถูกต้อง
+- [ ✓ ] Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
@@ -2164,14 +2164,31 @@ docker-compose up -d
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
    - Multi-stage build มีประโยชน์อย่างไร?
+     เพื่อให้ แต่ละส่วนทำงานอิสระ ไม่กระทบกัน (Separation of Concerns)
+
+ง่ายต่อการ ปรับขนาด (scaling) เช่น เพิ่ม container ของ app โดยไม่ต้องแตะ database
+สะดวกในการ อัปเดต/รีสตาร์ทเฉพาะส่วน โดยไม่กระทบระบบทั้งหมด
+สามารถ เปลี่ยน database หรือย้าย host ได้ง่าย เพียงอัปเดต environment variable
+ลดความซับซ้อนของ image และเพิ่มความปลอดภัย (ไม่ต้องรวม service ทั้งหมดใน container เดียว)
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+ใช้สร้าง image ที่เล็กและปลอดภัยกว่า โดยตัดขั้นตอน build ออกก่อน deploy
+ลดขนาด Docker image (เพราะไม่ต้องพก build tools เช่น gcc, node, pip)
+ช่วยให้ build เร็วขึ้น และ deploy ได้ไวขึ้น
+
+ตัวอย่าง:
+Stage แรก builder → ติดตั้ง dependencies และ build ไฟล์
+Stage สอง runtime → นำเฉพาะไฟล์ผลลัพธ์จาก stage แรกมาใช้รันจริง
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
-
+   - 
+ใช้สำหรับ ตรวจสอบสถานะระบบอัตโนมัติ ว่า app และ database ยังทำงานอยู่หรือไม่
+Render / Railway จะเรียก /api/health เพื่อรู้ว่า container ยัง “healthy”
+หากไม่ตอบกลับ → ระบบจะ restart container อัตโนมัติ
+ใช้ในการ monitor / alert ได้ด้วย (แจ้งเตือนเมื่อระบบล่ม
 
 ---
 
