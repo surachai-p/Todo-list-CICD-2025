@@ -1380,10 +1380,11 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
+plaintext
 # แนบรูปผลการทดลองที่นี่
 
-``` 
+https://github.com/Paphattssorn/Todo-list-CICD-2025/blob/main/Lab%20Todo%20List%20CICD%20with%20GitHub%20action-v1.md
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
