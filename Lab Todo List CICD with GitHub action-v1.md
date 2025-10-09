@@ -1388,7 +1388,15 @@ start htmlcov/index.html  # Windows
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
-
+	1.	Health Check
+→ ตรวจสอบความพร้อมของระบบและฐานข้อมูล
+→ ใช้ใน test เพื่อตรวจว่าระบบตอบ “healthy” เมื่อ DB พร้อมใช้งาน
+	2.	Create Todo
+→ รับข้อมูลจากผู้ใช้ สร้างรายการใหม่ในฐานข้อมูล
+→ Test ตรวจสอบว่าข้อมูลถูกบันทึกและคืนค่าถูกต้อง
+	3.	404 Error Handler
+→ จัดการกรณีผู้ใช้เรียกเส้นทางที่ไม่มีอยู่
+→ Test ตรวจสอบว่าแอปตอบกลับด้วย JSON ที่เป็นมิตรและรหัสสถานะถูกต้อง
 
 ```
 
@@ -2124,12 +2132,12 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [✅] สร้าง GitHub repository และ clone ลงเครื่อง
+- [✅] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [✅] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [✅] สร้าง Dockerfile ที่ optimize แล้ว
+- [✅ สร้าง docker-compose.yml ที่แยก services
+- [✅] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
 - [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
 - [ ] Deploy ไปยัง Render สำเร็จ
 - [ ] Deploy ไปยัง Railway สำเร็จ
@@ -2142,15 +2150,21 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+     เพื่อความยืดหยุ่น ปลอดภัย และสเกลได้
+     
    - Multi-stage build มีประโยชน์อย่างไร?
-
+     ทำให้ image เล็ก ปลอดภัย และเร็วขึ้น
+     
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+     วัดคุณภาพ test และป้องกัน bug
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
-   - Render และ Railway มีความแตกต่างกันอย่่างไร?
+     ใช้ตรวจระบบก่อน/หลัง deploy
 
+   - Render และ Railway มีความแตกต่างกันอย่่างไร?
+     Render เหมาะกับ production, Railway เหมาะกับทดลอง
 
 ---
 
