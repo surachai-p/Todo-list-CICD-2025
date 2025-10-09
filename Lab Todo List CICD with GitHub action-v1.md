@@ -1756,6 +1756,7 @@ https://flask-todo-app.onrender.com
 ``` 
 
 ---
+<img width="1559" height="718" alt="image" src="https://github.com/user-attachments/assets/5cfdb1c0-1e53-4190-8280-be5d6b70a9de" />
 
 
 
