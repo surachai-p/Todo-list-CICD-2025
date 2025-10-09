@@ -1380,8 +1380,10 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
+``plaintext
 # แนบรูปผลการทดลองที่นี่
+<img width="1916" height="908" alt="image" src="https://github.com/user-attachments/assets/b79b0c06-6ccd-489c-a4d5-b7bec9b5e7b9" />
+
 
 ``` 
 ## คำถามการทดลอง
