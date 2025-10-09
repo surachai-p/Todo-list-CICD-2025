@@ -2124,12 +2124,12 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [✔️] สร้าง GitHub repository และ clone ลงเครื่อง
+- [✔️] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [✔️ ] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [✔️ ] สร้าง Dockerfile ที่ optimize แล้ว
+- [✔️] สร้าง docker-compose.yml ที่แยก services
+- [✔️ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
 - [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
 - [ ] Deploy ไปยัง Render สำเร็จ
 - [ ] Deploy ไปยัง Railway สำเร็จ
@@ -2142,14 +2142,25 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+     
+     ตอบ การแยก database และ application ออกเป็นคนละ containers ช่วยให้ระบบมีความยืดหยุ่น ดูแลรักษาง่าย ปรับขยายได้ดี และเป็นไปตามแนวทางที่เหมาะสมในการพัฒนาและ deploy ระบบแบบ containerized หรือ microservices.
    - Multi-stage build มีประโยชน์อย่างไร?
+     
+     ตอบ เป็นเทคนิคที่ช่วยให้ Docker image มีขนาดเล็กลง, ปลอดภัยมากขึ้น และง่ายต่อการดูแลใน production โดยไม่ต้องแยก Dockerfile หลายไฟล์ เหมาะอย่างยิ่งกับการพัฒนาแอปพลิเคชันที่ต้องการประสิทธิภาพในการ deploy และความมั่นคงของระบบ
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+     
+     ตอบ เป็นเครื่องมือสำคัญที่ช่วยให้แน่ใจว่าโค้ดถูกทดสอบอย่างครอบคลุม ลดความเสี่ยงของข้อผิดพลาด และส่งเสริมการเขียน test ที่มีคุณภาพ โดยเฉพาะในการทำงานร่วมกับระบบ CI/CD และการพัฒนาแบบมืออาชีพ
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+     
+     ตอบ เป็นส่วนสำคัญในการดูแลระบบให้เสถียร ช่วยให้ระบบสามารถตรวจสอบความพร้อมของแอปพลิเคชันได้แบบอัตโนมัติ ลดเวลา downtime และเพิ่มความมั่นใจในการ deploy หรือใช้งานจริงใน production.
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+     
+     ตอบ Render เหมาะกับการใช้งานจริงในระดับ Production เพราะรองรับการปรับแต่งขั้นสูง, Auto-scaling, ระบบจัดการ domains และ SSL ที่ดี และเสถียรสำหรับโหลดสูง
+     Railway เหมาะสำหรับ นักพัฒนา, โปรเจกต์เล็ก, โปรโตไทป์ หรือเรียนรู้การ deploy เพราะใช้งานง่ายและตั้งค่าเร็วมาก แต่ยังมีข้อจำกัดในด้าน performance และ configuration บางอย่าง
 
 
 ---
