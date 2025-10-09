@@ -1388,6 +1388,9 @@ start htmlcov/index.html  # Windows
 
 <img width="1337" height="264" alt="image" src="https://github.com/user-attachments/assets/1a05e2a6-f824-411c-93e2-d4ef71df9bf4" />
 
+<img width="1857" height="514" alt="image" src="https://github.com/user-attachments/assets/0037630f-7ba4-4daf-b7cb-103352f21c53" />
+
+
 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
