@@ -1729,9 +1729,8 @@ https://flask-todo-app.onrender.com
 **เพิ่ม RENDER_DEPLOY_HOOK_URL และ RENDER_APP_URL บน GitHub Repository**
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
-```bash
-# บันทึกรูปผลการทำงานที่นี่
-``` 
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/6a846b20-eea6-46f2-b14c-a34ea2ca5cf7" />
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/e30723fa-1708-4a2b-b6c6-8edf0438159f" />
 
 ---
 
