@@ -1384,7 +1384,6 @@ start htmlcov/index.html  # Windows
 # แนบรูปผลการทดลองที่นี่
 
 ```
-<img width="1350" height="314" alt="image" src="https://github.com/user-attachments/assets/042d9039-f34c-4c56-be83-641e11a75cfc" />
 
 <img width="1337" height="264" alt="image" src="https://github.com/user-attachments/assets/1a05e2a6-f824-411c-93e2-d4ef71df9bf4" />
 
