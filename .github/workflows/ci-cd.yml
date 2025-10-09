@@ -120,26 +120,25 @@ jobs:
     
     steps:
       - name: Trigger Render Deployment
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL != '' }}
         env:
           RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
-          if [ -z "${RENDER_DEPLOY_HOOK_URL}" ]; then
-            echo "ERROR: RENDER_DEPLOY_HOOK_URL is not set. Check repository secrets." >&2
-            exit 1
-          fi
           curl -X POST "${RENDER_DEPLOY_HOOK_URL}"
-      
+
+      - name: Skip Render Deployment (no secret)
+        if: ${{ secrets.RENDER_DEPLOY_HOOK_URL == '' }}
+        run: echo "Skipping Render deployment because RENDER_DEPLOY_HOOK_URL secret is not set."
+
       - name: Wait for deployment
+        if: ${{ secrets.RENDER_APP_URL != '' }}
         run: sleep 60
-      
+
       - name: Health check
+        if: ${{ secrets.RENDER_APP_URL != '' }}
         env:
           RENDER_APP_URL: ${{ secrets.RENDER_APP_URL }}
         run: |
-          if [ -z "${RENDER_APP_URL}" ]; then
-            echo "ERROR: RENDER_APP_URL is not set. Check repository secrets." >&2
-            exit 1
-          fi
           for i in $(seq 1 5); do
             if curl -f "${RENDER_APP_URL}/api/health"; then
               echo "Deployment successful!"
@@ -150,6 +149,10 @@ jobs:
           done
           echo "Deployment health check failed"
           exit 1
+
+      - name: Skip Render health check (no URL)
+        if: ${{ secrets.RENDER_APP_URL == '' }}
+        run: echo "Skipping Render health check because RENDER_APP_URL secret is not set."
 
   # Job 4: Deploy to Railway
   deploy-railway:
@@ -166,28 +169,27 @@ jobs:
         run: npm install -g @railway/cli
       
       - name: Deploy to Railway
+        if: ${{ secrets.RAILWAY_TOKEN != '' && secrets.RAILWAY_PROJECT_ID != '' }}
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
         run: |
-          if [ -z "${RAILWAY_TOKEN}" ] || [ -z "${RAILWAY_PROJECT_ID}" ]; then
-            echo "ERROR: Railway secrets (RAILWAY_TOKEN or RAILWAY_PROJECT_ID) are not set." >&2
-            exit 1
-          fi
           railway link "${RAILWAY_PROJECT_ID}"
           railway up --detach
-      
+
+      - name: Skip Railway deployment (missing secrets)
+        if: ${{ secrets.RAILWAY_TOKEN == '' || secrets.RAILWAY_PROJECT_ID == '' }}
+        run: echo "Skipping Railway deployment because RAILWAY_TOKEN or RAILWAY_PROJECT_ID is not set."
+
       - name: Wait for deployment
+        if: ${{ secrets.RAILWAY_APP_URL != '' }}
         run: sleep 60
-      
+
       - name: Health check
+        if: ${{ secrets.RAILWAY_APP_URL != '' }}
         env:
           RAILWAY_APP_URL: ${{ secrets.RAILWAY_APP_URL }}
         run: |
-          if [ -z "${RAILWAY_APP_URL}" ]; then
-            echo "ERROR: RAILWAY_APP_URL is not set. Check repository secrets." >&2
-            exit 1
-          fi
           for i in $(seq 1 5); do
             if curl -f "${RAILWAY_APP_URL}/api/health"; then
               echo "Railway deployment successful!"
@@ -198,3 +200,7 @@ jobs:
           done
           echo "Railway deployment health check failed"
           exit 1
+
+      - name: Skip Railway health check (no URL)
+        if: ${{ secrets.RAILWAY_APP_URL == '' }}
+        run: echo "Skipping Railway health check because RAILWAY_APP_URL secret is not set."
