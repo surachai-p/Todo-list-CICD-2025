@@ -1384,10 +1384,12 @@ start htmlcov/index.html  # Windows
 ![alt text](image.png)
 ![alt text](image-1.png)
 
-``` 
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
+ข้อที่ 1 — การทดสอบ Root Endpoint (/)
 ```python
+# test_app.py
 def test_root_endpoint(self, client):
     """Test root endpoint returns API info"""
     response = client.get('/')
@@ -1397,8 +1399,10 @@ def test_root_endpoint(self, client):
     assert 'version' in data
     assert 'endpoints' in data
 
+```
 คู่กับ
-
+```python
+# app/__init__.py
 @app.route('/')
 def index():
     return jsonify({
@@ -1410,15 +1414,91 @@ def index():
         }
     })
 
-โค้ดนี้ทดสอบว่า route '/' ของแอป Flask สามารถตอบกลับข้อมูล JSON ได้ถูกต้อง
-client.get('/') เรียก HTTP GET ไปยังหน้า root
-assert response.status_code == 200 ตรวจว่าตอบกลับปกติ
-ตรวจสอบว่าข้อมูล JSON ที่ได้มี key message, version, endpoints ครบ
-สรุปว่า test นี้ใช้ตรวจว่า “หน้าแรกของ API” ทำงานถูกต้องและแสดงข้อมูลเวอร์ชันครบถ้วน
+```
+```
+อธิบายการทำงาน:
+เมื่อส่งคำขอ GET / มายังเซิร์ฟเวอร์ Flask
+จะเรียกฟังก์ชัน index() และตอบกลับข้อมูล JSON ที่มีชื่อ API, เวอร์ชัน, และรายการ endpoint
+ส่วนของการทดสอบจะตรวจสอบว่า response code เป็น 200 และข้อมูลที่ส่งกลับมี key 'message', 'version', 'endpoints' ครบ
 
 ```
+ข้อที่ 2 — การทดสอบ Health Check (/api/health)
+```python
+# test_app.py
+def test_health_endpoint_success(self, client):
+    """Test health check returns 200 when database is healthy"""
+    response = client.get('/api/health')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['status'] == 'healthy'
+    assert data['database'] == 'connected'
 
+```
+```python
+# app/routes.py
+@api.route('/health')
+def health_check():
+    try:
+        db.session.execute('SELECT 1')
+        return jsonify({
+            'status': 'healthy',
+            'database': 'connected'
+        }), 200
+    except Exception as e:
+        return jsonify({
+            'status': 'unhealthy',
+            'database': 'disconnected',
+            'error': str(e)
+        }), 503
+```
+```
+อธิบายการทำงาน:
+API /api/health ใช้ตรวจสอบว่าสถานะของฐานข้อมูลยังเชื่อมต่อได้อยู่หรือไม่
+หากสามารถ execute คำสั่ง SQL 'SELECT 1' ได้สำเร็จ → จะส่ง JSON status=healthy
+ส่วนการทดสอบจะจำลองการเรียก endpoint นี้และตรวจสอบว่าผลลัพธ์เป็น 200 และค่าถูกต้อง
+```
 
+ข้อที่ 3 — การทดสอบสร้าง Todo ใหม่ (POST /api/todos)
+```python
+# test_app.py
+def test_create_todo_with_full_data(self, client):
+    """Test creating a new todo with title and description"""
+    todo_data = {'title': 'Test Todo', 'description': 'This is a test todo'}
+    response = client.post('/api/todos', json=todo_data)
+    assert response.status_code == 201
+    data = response.get_json()
+    assert data['success'] is True
+    assert data['data']['title'] == 'Test Todo'
+    assert data['data']['description'] == 'This is a test todo'
+```
+```python
+# app/routes.py
+@api.route('/todos', methods=['POST'])
+def create_todo():
+    data = request.get_json()
+    title = data.get('title')
+    description = data.get('description', '')
+
+    if not title:
+        return jsonify({'success': False, 'error': 'Title is required'}), 400
+
+    todo = Todo(title=title, description=description)
+    db.session.add(todo)
+    db.session.commit()
+    return jsonify({
+        'success': True,
+        'message': 'Todo created successfully',
+        'data': todo.to_dict()
+    }), 201
+```
+```
+อธิบายการทำงาน:
+เมื่อผู้ใช้ส่งข้อมูล JSON ที่มี title และ description มายัง /api/todos
+เซิร์ฟเวอร์จะสร้าง Todo ใหม่ในฐานข้อมูล และส่งกลับข้อมูลของ Todo นั้น
+การทดสอบจะตรวจสอบว่า:
+สถานะ HTTP เป็น 201 Created
+ค่าใน response JSON ตรงกับข้อมูลที่ส่งเข้ามา
+```
 ### ขั้นตอนที่ 5.4: Cleanup  (ไม่ต้องทดลอง สามารถข้ามได้)
 
 ```bash
