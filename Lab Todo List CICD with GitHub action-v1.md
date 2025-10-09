@@ -1380,18 +1380,51 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
 # แนบรูปผลการทดลองที่นี่
+<img width="1366" height="407" alt="image" src="https://github.com/user-attachments/assets/6750be90-1390-4136-97f6-1ce5029a133b" />
+<img width="1366" height="602" alt="image" src="https://github.com/user-attachments/assets/03dd7b28-3329-4096-84ff-937fd8b5a7ff" />
+<img width="1366" height="550" alt="image" src="https://github.com/user-attachments/assets/d27f28c0-51a6-44c9-8a12-0757d115938f" />
 
-``` 
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
-```plaintext
 # ตอบคำถามที่นี่
-
-
 ```
-
+คู่ที่ 1 : health_check()
+โค้ดการทำงาน (ใน api.route('/health'))
+@api.route('/health', methods=['GET'])
+def health_check():
+    try:
+        db.session.execute(db.text('SELECT 1'))
+        return jsonify({
+            'status': 'healthy',
+            'database': 'connected'
+        }), 200
+    except Exception:
+        return jsonify({
+            'status': 'unhealthy',
+            'database': 'disconnected',
+            'error': 'Database connection failed'
+        }), 503
+        
+โค้ดการทดสอบที่เกี่ยวข้อง
+class TestHealthCheck:
+    def test_health_endpoint_success(self, client):
+        response = client.get('/api/health')
+        assert response.status_code == 200
+        data = response.get_json()
+        assert data['status'] == 'healthy'
+        assert data['database'] == 'connected'
+    
+    @patch('app.routes.db.session.execute')
+    def test_health_endpoint_database_error(self, mock_execute, client):
+        mock_execute.side_effect = Exception('Database connection failed')
+        response = client.get('/api/health')
+        assert response.status_code == 503
+        data = response.get_json()
+        assert data['status'] == 'unhealthy'
+อธิบาย ฟังก์ชัน health_check() ใช้ตรวจสอบว่าฐานข้อมูลเชื่อมต่อได้ไหม ถ้าติดต่อได้ → คืนค่า 200 และสถานะ "healthy" ถ้าเชื่อมต่อไม่ได้ → คืนค่า 503 และ "unhealthy"
+```
 
 ### ขั้นตอนที่ 5.4: Cleanup  (ไม่ต้องทดลอง สามารถข้ามได้)
 
