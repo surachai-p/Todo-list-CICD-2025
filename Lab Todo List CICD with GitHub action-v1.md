@@ -2167,18 +2167,24 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+   - Ans ปลอดภัยกว่า, แยกสเกลได้, จัดการง่าย
    - Multi-stage build มีประโยชน์อย่างไร?
+   -  Ans ลดขนาด image, เร็ว, ปลอดภัย
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+   - Ans ช่วยดูว่า test ครอบคลุมโค้ดแค่ไหน ป้องกัน bug และ regression
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+   - Ans ตรวจว่า service ยังทำงานและพร้อมรับโหลด (ใช้ auto-restart ได้)
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+   - Ans Render: เสถียร เหมาะโปรดักชัน
+         Railway: ใช้ง่าย เหมาะทดสอบหรือโปรเจ็กต์เล็ก
 
 
 ---
-
+https://github.com/rattapum1269/flask-todo-cicd1.git
 **แหล่งข้อมูลเพิ่มเติม**:
 - [Flask Documentation](https://flask.palletsprojects.com/)
 - [Docker Best Practices](https://docs.docker.com/develop/dev-best-practices/)
