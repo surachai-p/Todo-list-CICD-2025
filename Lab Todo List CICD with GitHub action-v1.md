@@ -1389,7 +1389,23 @@ start htmlcov/index.html  # Windows
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
-# ตอบคำถามที่นี่
+# ตอบคำถามที่นี
+
+ฟังชั่นที่ 1
+def test_update_todo_description(self, client, app):
+        """Test updating todo description"""
+        with app.app_context():
+            todo = Todo(title='Test', description='Old Description')
+            db.session.add(todo)
+            db.session.commit()
+            todo_id = todo.id
+        
+        update_data = {'description': 'New Description'}
+        response = client.put(f'/api/todos/{todo_id}', json=update_data)
+        assert response.status_code == 200
+        data = response.get_json()
+        assert data['data']['description'] == 'New Description'
+ตอบ
 
 
 ```
