@@ -1755,13 +1755,12 @@ https://flask-todo-app.onrender.com
 **เพิ่ม RENDER_DEPLOY_HOOK_URL และ RENDER_APP_URL บน GitHub Repository**
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
-```bash
+
 # บันทึกรูปผลการทำงานที่นี่
-``` 
 
----
+<img width="1918" height="926" alt="Screenshot 2025-10-09 154154" src="https://github.com/user-attachments/assets/dd989e62-7a74-4c82-b7cc-1f56d0198be6" />
 
-
+<img width="1918" height="805" alt="image" src="https://github.com/user-attachments/assets/2ee949ff-b013-4d00-b325-d63394f691a5" />
 
 ### ขั้นตอนที่ 7.2: Deploy to Railway
 
