@@ -1813,8 +1813,7 @@ https://flask-todo-app.onrender.com
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
 # บันทึกรูปผลการทำงานที่นี่
-![alt text](image-1.png)
-
+![alt text](image-2.png)
 
 ---
 
