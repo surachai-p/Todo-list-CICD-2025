@@ -1380,19 +1380,133 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
-# แนบรูปผลการทดลองที่นี่
+``plaintext
+![alt text](image.png)
+![alt text](image-1.png)
 
-``` 
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
-```plaintext
-# ตอบคำถามที่นี่
-
+```
+ข้อที่ 1 — การทดสอบ Root Endpoint (/)
+```
+```python
+# test_app.py
+def test_root_endpoint(self, client):
+    """Test root endpoint returns API info"""
+    response = client.get('/')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert 'message' in data
+    assert 'version' in data
+    assert 'endpoints' in data
 
 ```
+คู่กับ
+```python
+# app/__init__.py
+@app.route('/')
+def index():
+    return jsonify({
+        'message': 'Flask Todo API',
+        'version': '1.0.0',
+        'endpoints': {
+            'health': '/api/health',
+            'todos': '/api/todos'
+        }
+    })
 
+```
+```
+อธิบายการทำงาน:
+เมื่อส่งคำขอ GET / มายังเซิร์ฟเวอร์ Flask
+จะเรียกฟังก์ชัน index() และตอบกลับข้อมูล JSON ที่มีชื่อ API, เวอร์ชัน, และรายการ endpoint
+ส่วนของการทดสอบจะตรวจสอบว่า response code เป็น 200 และข้อมูลที่ส่งกลับมี key 'message', 'version', 'endpoints' ครบ
 
+```
+```
+ข้อที่ 2 — การทดสอบ Health Check (/api/health)
+```
+```python
+# test_app.py
+def test_health_endpoint_success(self, client):
+    """Test health check returns 200 when database is healthy"""
+    response = client.get('/api/health')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['status'] == 'healthy'
+    assert data['database'] == 'connected'
+
+```
+คู่กับ
+```python
+# app/routes.py
+@api.route('/health')
+def health_check():
+    try:
+        db.session.execute('SELECT 1')
+        return jsonify({
+            'status': 'healthy',
+            'database': 'connected'
+        }), 200
+    except Exception as e:
+        return jsonify({
+            'status': 'unhealthy',
+            'database': 'disconnected',
+            'error': str(e)
+        }), 503
+```
+```
+อธิบายการทำงาน:
+API /api/health ใช้ตรวจสอบว่าสถานะของฐานข้อมูลยังเชื่อมต่อได้อยู่หรือไม่
+หากสามารถ execute คำสั่ง SQL 'SELECT 1' ได้สำเร็จ → จะส่ง JSON status=healthy
+ส่วนการทดสอบจะจำลองการเรียก endpoint นี้และตรวจสอบว่าผลลัพธ์เป็น 200 และค่าถูกต้อง
+```
+
+```
+ข้อที่ 3 — การทดสอบสร้าง Todo ใหม่ (POST /api/todos)
+```
+```python
+# test_app.py
+def test_create_todo_with_full_data(self, client):
+    """Test creating a new todo with title and description"""
+    todo_data = {'title': 'Test Todo', 'description': 'This is a test todo'}
+    response = client.post('/api/todos', json=todo_data)
+    assert response.status_code == 201
+    data = response.get_json()
+    assert data['success'] is True
+    assert data['data']['title'] == 'Test Todo'
+    assert data['data']['description'] == 'This is a test todo'
+```
+คู่กับ
+```python
+# app/routes.py
+@api.route('/todos', methods=['POST'])
+def create_todo():
+    data = request.get_json()
+    title = data.get('title')
+    description = data.get('description', '')
+
+    if not title:
+        return jsonify({'success': False, 'error': 'Title is required'}), 400
+
+    todo = Todo(title=title, description=description)
+    db.session.add(todo)
+    db.session.commit()
+    return jsonify({
+        'success': True,
+        'message': 'Todo created successfully',
+        'data': todo.to_dict()
+    }), 201
+```
+```
+อธิบายการทำงาน:
+เมื่อผู้ใช้ส่งข้อมูล JSON ที่มี title และ description มายัง /api/todos
+เซิร์ฟเวอร์จะสร้าง Todo ใหม่ในฐานข้อมูล และส่งกลับข้อมูลของ Todo นั้น
+การทดสอบจะตรวจสอบว่า:
+สถานะ HTTP เป็น 201 Created
+ค่าใน response JSON ตรงกับข้อมูลที่ส่งเข้ามา
+```
 ### ขั้นตอนที่ 5.4: Cleanup  (ไม่ต้องทดลอง สามารถข้ามได้)
 
 ```bash
@@ -1730,9 +1844,9 @@ https://flask-todo-app.onrender.com
 **เพิ่ม RENDER_DEPLOY_HOOK_URL และ RENDER_APP_URL บน GitHub Repository**
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
-```bash
-# บันทึกรูปผลการทำงานที่นี่
-``` 
+
+![alt text](image-2.png)
+
 
 ---
 
@@ -2139,19 +2253,39 @@ docker-compose up -d
 
 ### 10.2 คำถามทบทวน
 
-
+```
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+
+   เพราะแต่ละส่วนมีหน้าที่ต่างกัน การแยกจะช่วยให้จัดการง่าย ปลอดภัย และอัปเดตได้โดยไม่กระทบกัน อีกทั้งยังสามารถขยายระบบได้อิสระ
+
+
    - Multi-stage build มีประโยชน์อย่างไร?
 
+   ช่วยลดขนาดของ Docker image และแยกขั้นตอนการสร้างกับการรันจริง ทำให้ระบบปลอดภัยและทำงานได้เร็วขึ้น
+```
+
+
+```
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
 
+   ช่วยตรวจสอบว่าการทดสอบครอบคลุมโค้ดมากน้อยแค่ไหน ทำให้รู้ว่าส่วนใดยังไม่ได้ทดสอบและช่วยเพิ่มความมั่นใจในคุณภาพของระบบ
+
+```
+```
+
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+
+   ใช้ตรวจสอบว่าแอปพลิเคชันยังทำงานอยู่หรือไม่ หากไม่ตอบสนอง ระบบจะรีสตาร์ทอัตโนมัติ เพื่อให้บริการไม่หยุดชะงัก
+
+
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
 
+   Render เหมาะกับเว็บแอปทั่วไป ใช้งานง่ายและเชื่อมกับ GitHub ได้โดยตรง ส่วน Railway เหมาะกับระบบที่มีหลายบริการ เช่น แอป ฐานข้อมูล และ API ในระบบเดียวกัน
 
+```
 ---
 
 **แหล่งข้อมูลเพิ่มเติม**:
