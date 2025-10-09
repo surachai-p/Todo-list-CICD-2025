@@ -120,16 +120,28 @@ jobs:
     
     steps:
       - name: Trigger Render Deployment
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
-          curl -X POST ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          if [ -z "${RENDER_DEPLOY_HOOK_URL}" ]; then
+            echo "ERROR: RENDER_DEPLOY_HOOK_URL is not set. Check repository secrets." >&2
+            exit 1
+          fi
+          curl -X POST "${RENDER_DEPLOY_HOOK_URL}"
       
       - name: Wait for deployment
         run: sleep 60
       
       - name: Health check
+        env:
+          RENDER_APP_URL: ${{ secrets.RENDER_APP_URL }}
         run: |
-          for i in {1..5}; do
-            if curl -f ${{ secrets.RENDER_APP_URL }}/api/health; then
+          if [ -z "${RENDER_APP_URL}" ]; then
+            echo "ERROR: RENDER_APP_URL is not set. Check repository secrets." >&2
+            exit 1
+          fi
+          for i in $(seq 1 5); do
+            if curl -f "${RENDER_APP_URL}/api/health"; then
               echo "Deployment successful!"
               exit 0
             fi
@@ -156,17 +168,28 @@ jobs:
       - name: Deploy to Railway
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
         run: |
-          railway link ${{ secrets.RAILWAY_PROJECT_ID }}
+          if [ -z "${RAILWAY_TOKEN}" ] || [ -z "${RAILWAY_PROJECT_ID}" ]; then
+            echo "ERROR: Railway secrets (RAILWAY_TOKEN or RAILWAY_PROJECT_ID) are not set." >&2
+            exit 1
+          fi
+          railway link "${RAILWAY_PROJECT_ID}"
           railway up --detach
       
       - name: Wait for deployment
         run: sleep 60
       
       - name: Health check
+        env:
+          RAILWAY_APP_URL: ${{ secrets.RAILWAY_APP_URL }}
         run: |
-          for i in {1..5}; do
-            if curl -f ${{ secrets.RAILWAY_APP_URL }}/api/health; then
+          if [ -z "${RAILWAY_APP_URL}" ]; then
+            echo "ERROR: RAILWAY_APP_URL is not set. Check repository secrets." >&2
+            exit 1
+          fi
+          for i in $(seq 1 5); do
+            if curl -f "${RAILWAY_APP_URL}/api/health"; then
               echo "Railway deployment successful!"
               exit 0
             fi
