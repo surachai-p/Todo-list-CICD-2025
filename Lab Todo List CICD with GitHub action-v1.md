@@ -1390,7 +1390,71 @@ https://github.com/Paphattssorn/Todo-list-CICD-2025/blob/main/Lab%20Todo%20List%
 ```plaintext
 # ตอบคำถามที่นี่
 
+1. Health Check
+- โค้ดจริง (app/routes.py)
+@api.route('/health', methods=['GET'])
+def health_check():
+    db.session.execute(db.text('SELECT 1'))
+    return jsonify({'status': 'healthy', 'database': 'connected'}), 200
 
+- โค้ดทดสอบ (tests/test_app.py)
+def test_health_endpoint(self, client):
+    response = client.get('/api/health')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['status'] == 'healthy'
+อธิบายโค้ด : Test นี้จะส่ง request ไปที่ /api/health แล้วเช็กว่า
+ระบบตอบกลับด้วย HTTP 200 และ field "status" มีค่า "healthy"
+หมายความว่า API และ Database พร้อมทำงานปกติ
+
+2. สร้าง Todo ใหม่
+- โค้ดจริง (app/routes.py)
+@api.route('/todos', methods=['POST'])
+def create_todo():
+    data = request.get_json()
+    todo = Todo(title=data['title'], description=data.get('description', ''))
+    db.session.add(todo)
+    db.session.commit()
+    return jsonify({'success': True, 'data': todo.to_dict()}), 201
+
+- โค้ดทดสอบ (tests/test_app.py)
+def test_create_todo(self, client):
+    todo_data = {'title': 'Test Todo', 'description': 'This is a test todo'}
+    response = client.post('/api/todos', json=todo_data)
+    data = response.get_json()
+    assert response.status_code == 201
+    assert data['success'] is True
+    assert data['data']['title'] == 'Test Todo'
+
+คำอธิบายโค้ด : Test นี้จำลองการส่งข้อมูล JSON ไปยัง /api/todos
+เพื่อตรวจว่า API สร้าง Todo ได้จริงไหม ถ้าสำเร็จ ต้องได้สถานะ 201 (Created)
+และข้อมูลที่ตอบกลับมี "title" ตรงกับที่ส่งไป
+
+3. ลบ Todo
+- โค้ดจริง (app/routes.py)
+@api.route('/todos/<int:todo_id>', methods=['DELETE'])
+def delete_todo(todo_id):
+    todo = Todo.query.get(todo_id)
+    db.session.delete(todo)
+    db.session.commit()
+    return jsonify({'success': True, 'message': 'Todo deleted successfully'}), 200
+
+- โค้ดทดสอบ (tests/test_app.py)
+def test_delete_todo(self, client, app):
+    with app.app_context():
+        todo = Todo(title='To Be Deleted')
+        db.session.add(todo)
+        db.session.commit()
+        todo_id = todo.id
+    
+    response = client.delete(f'/api/todos/{todo_id}')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['success'] is True
+
+คำอธิบายโค้ด: Test นี้จะสร้าง Todo ชั่วคราว แล้วลองลบออก
+จากนั้นตรวจว่า API ตอบกลับว่า "success": True และลบได้จริง
+ยืนยันว่า API ลบข้อมูลจากฐานข้อมูลได้ถูกต้อง
 ```
 
 
