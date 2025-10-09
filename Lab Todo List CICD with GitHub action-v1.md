@@ -1380,14 +1380,113 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
+``plaintext
 # แนบรูปผลการทดลองที่นี่
+![alt text](image.png)
 
 ``` 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
+1️⃣ ฟังก์ชัน health_check()
+---------------------------------------------------------
+📌 Code การทำงาน (จาก app/routes.py)
+@api.route('/health', methods=['GET'])
+def health_check():
+    try:
+        db.session.execute(db.text('SELECT 1'))
+        return jsonify({'status': 'healthy', 'database': 'connected'}), 200
+    except Exception:
+        return jsonify({'status': 'unhealthy', 'database': 'disconnected'}), 503
+
+📌 Code การทดสอบ (จาก tests/test_app.py)
+def test_health_endpoint_success(self, client):
+    response = client.get('/api/health')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['status'] == 'healthy'
+    assert data['database'] == 'connected'
+
+📖 อธิบาย:
+เป็นฟังก์ชันตรวจสุขภาพระบบ โดยพยายามเชื่อมต่อฐานข้อมูลผ่าน db.session.execute('SELECT 1')
+ถ้าเชื่อมต่อได้จะคืนค่า status 200 พร้อมข้อความ healthy แต่ถ้าเชื่อมต่อไม่ได้จะคืน 503
+ส่วนการทดสอบจะยิง request ไปยัง /api/health แล้วตรวจสอบว่าระบบตอบกลับ “healthy” และ “connected” ถูกต้อง
+
+---------------------------------------------------------
+2️⃣ ฟังก์ชัน create_todo()
+---------------------------------------------------------
+📌 Code การทำงาน (จาก app/routes.py)
+@api.route('/todos', methods=['POST'])
+def create_todo():
+    data = request.get_json()
+    if not data or not data.get('title'):
+        return jsonify({'success': False, 'error': 'Title is required'}), 400
+    try:
+        todo = Todo(title=data['title'], description=data.get('description', ''))
+        db.session.add(todo)
+        db.session.commit()
+        return jsonify({'success': True, 'data': todo.to_dict(), 'message': 'Todo created successfully'}), 201
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': 'Failed to create todo'}), 500
+
+📌 Code การทดสอบ (จาก tests/test_app.py)
+def test_create_todo_with_full_data(self, client):
+    todo_data = {'title': 'Test Todo', 'description': 'This is a test todo'}
+    response = client.post('/api/todos', json=todo_data)
+    assert response.status_code == 201
+    data = response.get_json()
+    assert data['success'] is True
+    assert data['data']['title'] == 'Test Todo'
+
+📖 อธิบาย:
+เป็นฟังก์ชันเพิ่มงานใหม่ (Todo) ลงฐานข้อมูล ถ้า JSON ไม่มี title จะตอบกลับ error 400
+แต่ถ้าข้อมูลถูกต้องจะสร้าง Todo แล้วตอบกลับ status 201 พร้อมข้อมูลที่เพิ่มเข้าไป
+ส่วนการทดสอบจะส่ง JSON ตัวอย่างไปตรวจว่าระบบสร้างงานสำเร็จและคืนค่า title ตรงกับที่ส่งมา
+
+---------------------------------------------------------
+3️⃣ ฟังก์ชัน update_todo()
+---------------------------------------------------------
+📌 Code การทำงาน (จาก app/routes.py)
+@api.route('/todos/<int:todo_id>', methods=['PUT'])
+def update_todo(todo_id):
+    todo = Todo.query.get(todo_id)
+    if not todo:
+        return jsonify({'success': False, 'error': 'Todo not found'}), 404
+    data = request.get_json()
+    try:
+        if 'title' in data:
+            todo.title = data['title']
+        if 'description' in data:
+            todo.description = data['description']
+        if 'completed' in data:
+            todo.completed = data['completed']
+        db.session.commit()
+        return jsonify({'success': True, 'data': todo.to_dict(), 'message': 'Todo updated successfully'}), 200
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': 'Failed to update todo'}), 500
+
+📌 Code การทดสอบ (จาก tests/test_app.py)
+def test_update_todo_title(self, client, app):
+    with app.app_context():
+        todo = Todo(title='Original Title')
+        db.session.add(todo)
+        db.session.commit()
+        todo_id = todo.id
+    update_data = {'title': 'Updated Title'}
+    response = client.put(f'/api/todos/{todo_id}', json=update_data)
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['data']['title'] == 'Updated Title'
+
+📖 อธิบาย:
+เป็นฟังก์ชันแก้ไขข้อมูล Todo ที่มีอยู่ในฐานข้อมูล โดยค้นหาด้วย id ถ้าไม่เจอจะส่ง 404
+แต่ถ้าเจอจะอัปเดตข้อมูล title, description หรือ completed แล้ว commit กลับฐานข้อมูล
+ส่วนการทดสอบจะสร้าง Todo จริงก่อนหนึ่งรายการ แล้วส่ง request PUT ไปแก้ title
+จากนั้นตรวจสอบว่า response status เป็น 200 และค่าที่ส่งกลับถูกอัปเดตจริง
+
 
 
 ```
@@ -1733,6 +1832,8 @@ https://flask-todo-app.onrender.com
 ```bash
 # บันทึกรูปผลการทำงานที่นี่
 ``` 
+![alt text](image-1.png)
+![alt text](image-3.png)
 
 ---
 
