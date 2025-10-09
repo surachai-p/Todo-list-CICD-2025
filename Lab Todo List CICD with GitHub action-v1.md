@@ -1383,11 +1383,29 @@ start htmlcov/index.html  # Windows
 ```plaintext
 # แนบรูปผลการทดลองที่นี่
 
-``` 
+```
+<img width="1350" height="314" alt="image" src="https://github.com/user-attachments/assets/042d9039-f34c-4c56-be83-641e11a75cfc" />
+
+<img width="1337" height="264" alt="image" src="https://github.com/user-attachments/assets/1a05e2a6-f824-411c-93e2-d4ef71df9bf4" />
+
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
-# ตอบคำถามที่นี่
+1️. health_check() ↔ test_health_endpoint_success
+ทดสอบ /api/health
+ตรวจว่าเชื่อมต่อฐานข้อมูลได้ (SELECT 1)
+ต้องได้ status code 200 และ status = "healthy"
+
+2️. create_todo() ↔ test_create_todo_with_full_data
+ทดสอบ /api/todos (POST)
+ส่ง JSON ที่มี title และ description
+ต้องได้ status 201, success=True, และ title ตรงกับที่ส่งมา
+
+3️. delete_todo() ↔ test_delete_todo
+ทดสอบ /api/todos/<id> (DELETE)
+ลบ todo ที่สร้างไว้
+ต้องได้ status 200, success=True และเมื่อลอง GET ซ้ำต้องเจอ 404
 
 
 ```
