@@ -1424,6 +1424,86 @@ class TestHealthCheck:
         data = response.get_json()
         assert data['status'] == 'unhealthy'
 อธิบาย ฟังก์ชัน health_check() ใช้ตรวจสอบว่าฐานข้อมูลเชื่อมต่อได้ไหม ถ้าติดต่อได้ → คืนค่า 200 และสถานะ "healthy" ถ้าเชื่อมต่อไม่ได้ → คืนค่า 503 และ "unhealthy"
+
+คู่ที่ 2 : create_todo()
+โค้ดการทำงาน
+@api.route('/todos', methods=['POST'])
+def create_todo():
+    data = request.get_json()
+    if not data or not data.get('title'):
+        return jsonify({'success': False, 'error': 'Title is required'}), 400
+
+    try:
+        todo = Todo(title=data['title'], description=data.get('description', ''))
+        db.session.add(todo)
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'data': todo.to_dict(),
+            'message': 'Todo created successfully'
+        }), 201
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': 'Failed to create todo'}), 500
+
+โค้ดการทดสอบที่เกี่ยวข้อง
+def test_create_todo(self, client):
+    todo_data = {'title': 'Test Todo', 'description': 'This is a test todo'}
+    response = client.post('/api/todos', json=todo_data)
+    assert response.status_code == 201
+    data = response.get_json()
+    assert data['success'] is True
+    assert data['data']['title'] == 'Test Todo'
+
+def test_create_todo_without_title(self, client):
+    response = client.post('/api/todos', json={})
+    assert response.status_code == 400
+    data = response.get_json()
+    assert data['success'] is False
+
+อธิบาย ฟังก์ชัน create_todo() สร้างรายการงานใหม่ในฐานข้อมูล ตรวจสอบว่ามี title หรือไม่ ถ้าไม่มี → 400 (Bad Request) ถ้าผ่าน → สร้าง Todo แล้ว commit ข้อมูล
+
+คู่ที่ 3 : update_todo(todo_id)
+โค้ดการทำงาน
+@api.route('/todos/<int:todo_id>', methods=['PUT'])
+def update_todo(todo_id):
+    todo = Todo.query.get(todo_id)
+    if not todo:
+        return jsonify({'success': False, 'error': 'Todo not found'}), 404
+
+    data = request.get_json()
+    try:
+        if 'title' in data:
+            todo.title = data['title']
+        if 'description' in data:
+            todo.description = data['description']
+        if 'completed' in data:
+            todo.completed = data['completed']
+
+        db.session.commit()
+        return jsonify({'success': True, 'data': todo.to_dict(),
+                        'message': 'Todo updated successfully'}), 200
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': 'Failed to update todo'}), 500
+
+โค้ดการทดสอบที่เกี่ยวข้อง
+def test_update_todo(self, client, app):
+    with app.app_context():
+        todo = Todo(title='Original Title')
+        db.session.add(todo)
+        db.session.commit()
+        todo_id = todo.id
+
+    update_data = {'title': 'Updated Title', 'completed': True}
+    response = client.put(f'/api/todos/{todo_id}', json=update_data)
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['success'] is True
+    assert data['data']['title'] == 'Updated Title'
+    assert data['data']['completed'] is True
+
+อธิบาย ฟังก์ชัน update_todo() ใช้แก้ไขข้อมูล Todo ตาม ID ถ้าไม่พบ ID → คืนค่า 404 ถ้าแก้ไขสำเร็จ → คืนค่า 200 และข้อมูลใหม่
 ```
 
 ### ขั้นตอนที่ 5.4: Cleanup  (ไม่ต้องทดลอง สามารถข้ามได้)
