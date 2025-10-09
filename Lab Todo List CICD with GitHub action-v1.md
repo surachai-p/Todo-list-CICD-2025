@@ -1387,7 +1387,9 @@ start htmlcov/index.html  # Windows
 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
+```
 ข้อที่ 1 — การทดสอบ Root Endpoint (/)
+```
 ```python
 # test_app.py
 def test_root_endpoint(self, client):
@@ -1422,7 +1424,9 @@ def index():
 ส่วนของการทดสอบจะตรวจสอบว่า response code เป็น 200 และข้อมูลที่ส่งกลับมี key 'message', 'version', 'endpoints' ครบ
 
 ```
+```
 ข้อที่ 2 — การทดสอบ Health Check (/api/health)
+```
 ```python
 # test_app.py
 def test_health_endpoint_success(self, client):
@@ -1434,6 +1438,7 @@ def test_health_endpoint_success(self, client):
     assert data['database'] == 'connected'
 
 ```
+คู่กับ
 ```python
 # app/routes.py
 @api.route('/health')
@@ -1458,7 +1463,9 @@ API /api/health ใช้ตรวจสอบว่าสถานะของ�
 ส่วนการทดสอบจะจำลองการเรียก endpoint นี้และตรวจสอบว่าผลลัพธ์เป็น 200 และค่าถูกต้อง
 ```
 
+```
 ข้อที่ 3 — การทดสอบสร้าง Todo ใหม่ (POST /api/todos)
+```
 ```python
 # test_app.py
 def test_create_todo_with_full_data(self, client):
@@ -1471,6 +1478,7 @@ def test_create_todo_with_full_data(self, client):
     assert data['data']['title'] == 'Test Todo'
     assert data['data']['description'] == 'This is a test todo'
 ```
+คู่กับ
 ```python
 # app/routes.py
 @api.route('/todos', methods=['POST'])
