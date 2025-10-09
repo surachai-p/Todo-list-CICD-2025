@@ -1388,9 +1388,33 @@ plaintext
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
-# ตอบคำถามที่นี่
-
-
+1) Health Check
+Test: TestHealthCheck.test_health_endpoint_success และ test_health_endpoint_database_error
+Code: @api.route('/health') → health_check() ใน app/routes.py
+การทำงาน
+กรณีปกติ: เรียก db.session.execute(db.text('SELECT 1')) ถ้าสำเร็จ คืน 200 พร้อม {"status":"healthy","database":"connected"}
+กรณีฐานข้อมูลล้มเหลว: mock ให้ execute() โยน Exception ทดสอบว่าคืน 503 พร้อม {"status":"unhealthy","database":"disconnected"}
+---
+2) สร้าง Todo (Create)
+Test:
+TestTodoAPI.test_create_todo_with_full_data
+TestTodoAPI.test_create_todo_with_title_only
+TestTodoAPI.test_create_todo_without_title
+TestTodoAPI.test_create_todo_database_error
+Code: @api.route('/todos', methods=['POST']) → create_todo() ใน app/routes.py
+การทำงาน
+ส่ง JSON มี title (และอาจมี description) → สร้าง Todo บันทึก DB → คืน 201 พร้อมข้อมูลที่สร้าง
+ไม่ส่ง title → คืน 400 พร้อมข้อความผิดพลาด “Title is required”
+Mock ให้ db.session.commit() ล้มเหลว → ระบบ rollback และคืน 500
+---
+3) อ่าน Todo รายตัว (Read by ID)
+Test:
+TestTodoAPI.test_get_todo_by_id
+TestTodoAPI.test_get_nonexistent_todo
+Code: @api.route('/todos/<int:todo_id>', methods=['GET']) → get_todo(todo_id)
+การทำงาน
+เมื่อมีอยู่จริง: query ด้วย Todo.query.get(todo_id) แล้วคืน 200 + data ของ todo
+ไม่พบ: คืน 404 พร้อม {success: False, error: 'Todo not found'}
 ```
 
 
