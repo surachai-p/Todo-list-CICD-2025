@@ -1998,13 +1998,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
-- [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
-- [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [ ✅] Render Database สร้างเสร็จและสถานะ "Available"
+- [ ✅] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [✅ ] Railway Database และ Web Service ทำงานปกติ
+- [ ✅] สร้าง GitHub Secrets ครบ 5 ตัว
+- [✅ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
+- [✅ ] URL ไม่มี `/` ท้าย
+- [ ✅] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2216,7 +2216,7 @@ docker-compose up -d
 - `POST /api/todos` - Create todo
 - ...
 ```
-
+![alt text](image-4.png)
 ---
 
 ## ส่วนที่ 10: การทดสอบและประเมินผล
@@ -2225,18 +2225,18 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [✅  ] สร้าง GitHub repository และ clone ลงเครื่อง
+- [ ✅ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [ ✅ ] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [ ✅ ] สร้าง Dockerfile ที่ optimize แล้ว
+- [ ✅ ] สร้าง docker-compose.yml ที่แยก services
+- [ ✅ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [✅  ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [ ✅ ] Deploy ไปยัง Render สำเร็จ
+- [ ✅ ] Deploy ไปยัง Railway สำเร็จ
+- [ ✅ ] ทดสอบ API endpoints บน production
+- [ ✅ ] Health checks ทำงานถูกต้อง
+- [ ✅ ] Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
@@ -2244,15 +2244,60 @@ docker-compose up -d
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
    - Multi-stage build มีประโยชน์อย่างไร?
+   ในสถาปัตยกรรมของ Docker การแยก Database และ Application ออกเป็นคนละ Container มีความสำคัญมาก เพราะช่วยให้ระบบมีความยืดหยุ่นและปลอดภัยยิ่งขึ้น โดยมีเหตุผลดังนี้
+
+🔹 Isolation (การแยกการทำงาน):
+แต่ละ container ทำงานแยกกันอย่างอิสระ หากแอปพลิเคชันล่มหรือเกิดข้อผิดพลาด Database จะยังคงทำงานได้ตามปกติ ไม่ส่งผลกระทบต่อกัน
+
+🔹 Scalability (การขยายระบบ):
+สามารถเพิ่มจำนวน container ของแอปพลิเคชันได้โดยไม่ต้องเพิ่มฐานข้อมูล หรือในทางกลับกันสามารถปรับสเกล Database แยกต่างหากได้
+
+🔹 Maintainability (บำรุงรักษาง่าย):
+ง่ายต่อการอัปเดตและจัดการเวอร์ชันของ Application หรือ Database โดยไม่กระทบอีกส่วน
+
+🔹 Security (ความปลอดภัย):
+การแยก container ทำให้สามารถจำกัดสิทธิ์และการเข้าถึงระหว่าง service ได้ เช่น Application เข้าถึง Database ผ่าน network ภายในเท่านั้น
+
+ส่วน Multi-Stage Build มีประโยชน์คือช่วยลดขนาดของ Docker Image และเพิ่มประสิทธิภาพในการ deploy โดยขั้นตอน build และ run จะถูกแยกกัน เช่น
+ขั้นตอนแรกใช้ติดตั้ง dependencies และ build code ส่วนขั้นตอนที่สองจะ copy เฉพาะไฟล์ที่จำเป็นไปยัง image สุดท้าย ทำให้ image เบาและปลอดภัยขึ้นมาก
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+   การวัด Code Coverage เป็นสิ่งสำคัญในการพัฒนาและทดสอบซอฟต์แวร์ เพราะมันช่วยบอกว่า “โค้ดของเรามีส่วนใดที่ถูกทดสอบแล้ว และส่วนใดยังไม่ได้ทดสอบ”
+
+✅ ช่วยเพิ่มความมั่นใจ:
+ทำให้มั่นใจได้ว่าฟังก์ชันหลักของระบบทำงานถูกต้องและผ่านการทดสอบแล้ว
+
+✅ ลดบั๊ก:
+ส่วนของโค้ดที่ไม่มีการทดสอบมักเป็นจุดที่ซ่อนบั๊ก การเพิ่ม coverage ช่วยลดปัญหานี้ได้
+
+✅ ช่วยให้ CI/CD มีคุณภาพ:
+ระบบอัตโนมัติสามารถใช้ค่า coverage เพื่อตัดสินได้ว่าการทดสอบเพียงพอหรือไม่ ก่อนจะอนุญาตให้ deploy
+
+✅ บ่งบอกคุณภาพของทีม:
+Coverage สูงบ่งบอกว่าทีมพัฒนาให้ความสำคัญกับคุณภาพและการทดสอบเชิงป้องกัน
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
 
+Health Check Endpoint เป็นส่วนสำคัญในการตรวจสอบว่าสถานะของระบบพร้อมให้บริการหรือไม่ โดยมักอยู่ในเส้นทาง /api/health หรือ /healthz
 
+💡 ถ้าระบบตอบกลับ “healthy” หมายถึง service ทำงานได้ปกติ
+
+💡 ใช้ใน CI/CD pipeline เพื่อตรวจสอบหลัง deploy ว่าระบบพร้อมใช้งานจริง
+
+💡 ถ้า endpoint นี้ตอบกลับ error เช่น 503 (Service Unavailable) ระบบจะรู้ทันทีว่าแอปยังไม่พร้อม และสามารถ rollback หรือ retry ได้อัตโนมัติ
+
+
+Render และ Railway แตกต่างกันอย่างไร
+หัวข้อ	Render	Railway
+🧩 ลักษณะการใช้งาน	เน้น deploy แอปพร้อมฐานข้อมูลในแพลตฟอร์มเดียว	เน้นระบบพัฒนาและทดสอบ (developer-friendly) ใช้งานง่าย
+⚙️ CI/CD Integration	มี Webhook สำหรับเชื่อมกับ GitHub Actions โดยตรง	มี CLI (Railway CLI) สำหรับเชื่อมต่อและ deploy ผ่าน token
+💾 Database Service	มี PostgreSQL, Redis ให้ในตัว	สามารถเชื่อม Database ภายนอกหรือใช้ของ Railway เองได้
+🧠 ความง่ายในการใช้	เหมาะกับโปรเจกต์ production	เหมาะกับการทดลองและพัฒนา prototype
+🚀 การ Deploy	ใช้ Render Dashboard + Webhook trigger	ใช้คำสั่ง railway up หรือ railway link ผ่าน CLI
+🧰 การตั้งค่า	ต้องตั้งค่า environment บางส่วนในหน้าเว็บ	ใช้ .env และเชื่อมกับ Railway Project โดยตรง
 ---
 
 **แหล่งข้อมูลเพิ่มเติม**:
