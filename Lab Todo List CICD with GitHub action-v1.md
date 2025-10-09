@@ -1383,11 +1383,31 @@ start htmlcov/index.html  # Windows
 ```plaintext
 # แนบรูปผลการทดลองที่นี่
 
-``` 
+```
+
+<img width="1337" height="264" alt="image" src="https://github.com/user-attachments/assets/1a05e2a6-f824-411c-93e2-d4ef71df9bf4" />
+
+<img width="1857" height="514" alt="image" src="https://github.com/user-attachments/assets/0037630f-7ba4-4daf-b7cb-103352f21c53" />
+
+
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
-# ตอบคำถามที่นี่
+1️. health_check() ↔ test_health_endpoint_success
+ทดสอบ /api/health
+ตรวจว่าเชื่อมต่อฐานข้อมูลได้ (SELECT 1)
+ต้องได้ status code 200 และ status = "healthy"
+
+2️. create_todo() ↔ test_create_todo_with_full_data
+ทดสอบ /api/todos (POST)
+ส่ง JSON ที่มี title และ description
+ต้องได้ status 201, success=True, และ title ตรงกับที่ส่งมา
+
+3️. delete_todo() ↔ test_delete_todo
+ทดสอบ /api/todos/<id> (DELETE)
+ลบ todo ที่สร้างไว้
+ต้องได้ status 200, success=True และเมื่อลอง GET ซ้ำต้องเจอ 404
 
 
 ```
@@ -1735,6 +1755,7 @@ https://flask-todo-app.onrender.com
 ``` 
 
 ---
+<img width="1559" height="718" alt="image" src="https://github.com/user-attachments/assets/5cfdb1c0-1e53-4190-8280-be5d6b70a9de" />
 
 
 
@@ -1897,13 +1918,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
-- [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
-- [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [ ✓ ] Render Database สร้างเสร็จและสถานะ "Available"
+- [ ✓ ] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [ ✓ ] Railway Database และ Web Service ทำงานปกติ
+- [ ✓ ] สร้าง GitHub Secrets ครบ 5 ตัว
+- [ ✓ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
+- [ ✓ ] URL ไม่มี `/` ท้าย
+- [ ✓ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2124,18 +2145,18 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [ ✓ ] สร้าง GitHub repository และ clone ลงเครื่อง
+- [ ✓ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [ ✓ ] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [ ✓ ] สร้าง Dockerfile ที่ optimize แล้ว
+- [ ✓ ] สร้าง docker-compose.yml ที่แยก services
+- [ ✓ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [ ✓ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [ ✓ ] Deploy ไปยัง Render สำเร็จ
+- [ ✓ ] Deploy ไปยัง Railway สำเร็จ
+- [ ✓ ] ทดสอบ API endpoints บน production
+- [ ✓ ] Health checks ทำงานถูกต้อง
+- [ ✓ ] Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
@@ -2143,14 +2164,31 @@ docker-compose up -d
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
    - Multi-stage build มีประโยชน์อย่างไร?
+     เพื่อให้ แต่ละส่วนทำงานอิสระ ไม่กระทบกัน (Separation of Concerns)
+
+ง่ายต่อการ ปรับขนาด (scaling) เช่น เพิ่ม container ของ app โดยไม่ต้องแตะ database
+สะดวกในการ อัปเดต/รีสตาร์ทเฉพาะส่วน โดยไม่กระทบระบบทั้งหมด
+สามารถ เปลี่ยน database หรือย้าย host ได้ง่าย เพียงอัปเดต environment variable
+ลดความซับซ้อนของ image และเพิ่มความปลอดภัย (ไม่ต้องรวม service ทั้งหมดใน container เดียว)
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+ใช้สร้าง image ที่เล็กและปลอดภัยกว่า โดยตัดขั้นตอน build ออกก่อน deploy
+ลดขนาด Docker image (เพราะไม่ต้องพก build tools เช่น gcc, node, pip)
+ช่วยให้ build เร็วขึ้น และ deploy ได้ไวขึ้น
+
+ตัวอย่าง:
+Stage แรก builder → ติดตั้ง dependencies และ build ไฟล์
+Stage สอง runtime → นำเฉพาะไฟล์ผลลัพธ์จาก stage แรกมาใช้รันจริง
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
-
+   - 
+ใช้สำหรับ ตรวจสอบสถานะระบบอัตโนมัติ ว่า app และ database ยังทำงานอยู่หรือไม่
+Render / Railway จะเรียก /api/health เพื่อรู้ว่า container ยัง “healthy”
+หากไม่ตอบกลับ → ระบบจะ restart container อัตโนมัติ
+ใช้ในการ monitor / alert ได้ด้วย (แจ้งเตือนเมื่อระบบล่ม
 
 ---
 
