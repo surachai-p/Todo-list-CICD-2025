@@ -1380,14 +1380,96 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
-# แนบรูปผลการทดลองที่นี่
 
-``` 
+# แนบรูปผลการทดลองที่นี่
+![alt text](image.png)
+ 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
+กรณีที่ 1: ตรวจสอบว่าโหมด Debug ถูกปิดในการตั้งค่าสำหรับ Production
+Code การทำงาน (ที่ถูกทดสอบ) ในไฟล์ app/config.py
+
+Python
+
+class ProductionConfig(Config):
+    DEBUG = False
+ส่วนนี้ของโค้ดเป็นการกำหนดค่า (Configuration) สำหรับสภาวะแวดล้อม Production โดยตั้งค่าให้ DEBUG เป็น False ซึ่งเป็นเรื่องสำคัญมากสำหรับความปลอดภัย
+
+Code ส่วนของการทดสอบ ในไฟล์ tests/test_config.py
+
+Python
+
+class TestProductionConfig:
+    """Test production configuration"""
+    
+    def test_debug_disabled(self):
+        """Test debug mode is disabled in production"""
+        assert ProductionConfig.DEBUG is False
+คำอธิบาย:
+
+สิ่งที่ทดสอบ: ฟังก์ชัน test_debug_disabled ถูกสร้างขึ้นเพื่อ "ยืนยัน" ว่าค่า DEBUG ในคลาส ProductionConfig จะต้องเป็น False เสมอ
+
+วิธีการทำงาน: คำสั่ง assert ProductionConfig.DEBUG is False จะทำการตรวจสอบค่าดังกล่าว หากค่าเป็น False จริง การทดสอบจะ "ผ่าน" (Pass) แต่ถ้าค่าเป็น True การทดสอบจะ "ไม่ผ่าน" (Fail) ทันที
+
+เหตุผลที่ต้องทดสอบ: เพื่อป้องกันการเผลอเปิด Debug Mode บน Production Server ซึ่งเป็นความเสี่ยงด้านความปลอดภัยร้ายแรง เพราะอาจทำให้ข้อมูลสำคัญรั่วไหลหรือถูกโจมตีได้ การมีเทสนี้จะช่วยการันตีว่าแอปพลิเคชันจะปลอดภัยเมื่อนำไปใช้งานจริง
+
+กรณีที่ 2: ตรวจสอบว่าการตั้งค่าสำหรับ Testing ใช้ฐานข้อมูลในหน่วยความจำ (In-memory Database)
+Code การทำงาน (ที่ถูกทดสอบ) ในไฟล์ app/config.py
+
+Python
+
+class TestingConfig(Config):
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+ในส่วนนี้ เรากำหนดให้เมื่อแอปพลิเคชันทำงานในโหมด Testing ให้ใช้ฐานข้อมูล SQLite ที่ทำงานบนหน่วยความจำ (RAM) แทนการเขียนลงไฟล์จริงๆ
+
+Code ส่วนของการทดสอบ ในไฟล์ tests/test_config.py
+
+Python
+
+class TestTestingConfig:
+    """Test testing configuration"""
+    
+    def test_uses_sqlite_memory(self):
+        """Test testing uses SQLite in-memory database"""
+        assert 'sqlite:///:memory:' in TestingConfig.SQLALCHEMY_DATABASE_URI
+คำอธิบาย:
+
+สิ่งที่ทดสอบ: ฟังก์ชัน test_uses_sqlite_memory ทำการตรวจสอบว่า SQLALCHEMY_DATABASE_URI สำหรับ TestingConfig ถูกตั้งค่าให้เป็นฐานข้อมูล SQLite แบบ in-memory หรือไม่
+
+วิธีการทำงาน: assert 'sqlite:///:memory:' in TestingConfig.SQLALCHEMY_DATABASE_URI จะเช็คว่าข้อความ 'sqlite:///:memory:' เป็นส่วนหนึ่งของค่า SQLALCHEMY_DATABASE_URI หรือไม่
+
+เหตุผลที่ต้องทดสอบ: การรันเทสควรจะรวดเร็วและไม่ควรยุ่งกับฐานข้อมูลที่ใช้ในการพัฒนาหรือใช้งานจริง การใช้ in-memory database ทำให้เทสทำงานได้เร็วมาก และข้อมูลจะถูกล้างทิ้งทุกครั้งที่รันเทสเสร็จ ทำให้การทดสอบแต่ละครั้งเป็นอิสระต่อกัน
+
+กรณีที่ 3: ตรวจสอบว่าค่าพื้นฐานมีการปิดฟีเจอร์ Track Modifications ของ SQLAlchemy
+Code การทำงาน (ที่ถูกทดสอบ) ในไฟล์ app/config.py
+
+Python
+
+class Config:
+    # ... other settings
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+นี่คือการตั้งค่าพื้นฐาน (Base Config) ที่ทุกสภาวะแวดล้อม (Development, Testing, Production) จะได้รับสืบทอดไป โดยตั้งค่า SQLALCHEMY_TRACK_MODIFICATIONS ให้เป็น False เพื่อเพิ่มประสิทธิภาพ
+
+Code ส่วนของการทดสอบ ในไฟล์ tests/test_config.py
+
+Python
+
+class TestConfig:
+    """Test base configuration"""
+    
+    def test_sqlalchemy_track_modifications_disabled(self):
+        """Test SQLAlchemy track modifications is disabled"""
+        assert Config.SQLALCHEMY_TRACK_MODIFICATIONS is False
+คำอธิบาย:
+
+สิ่งที่ทดสอบ: ฟังก์ชัน test_sqlalchemy_track_modifications_disabled ตรวจสอบเพื่อให้แน่ใจว่าฟีเจอร์การติดตามการเปลี่ยนแปลงของ SQLAlchemy ถูกปิดใช้งานในคลาส Config พื้นฐาน
+
+วิธีการทำงาน: ใช้ assert เพื่อยืนยันว่าค่าของ Config.SQLALCHEMY_TRACK_MODIFICATIONS เป็น False
+
+เหตุผลที่ต้องทดสอบ: ฟีเจอร์นี้ใช้ทรัพยากรค่อนข้างมากและมักจะไม่จำเป็นในการใช้งานทั่วไป การปิดฟีเจอร์นี้เป็นหนึ่งใน Best Practice ที่แนะนำ การมีเทสนี้ช่วยบังคับให้โปรเจกต์ทำตามข้อแนะนำเพื่อประสิทธิภาพที่ดีที่สุดเสมอ
 
 
 ```
