@@ -2143,15 +2143,20 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+     ตอบ แยก DB กับ App → เพื่อ scalability, modularity, แก้ไข/backup ง่าย
    - Multi-stage build มีประโยชน์อย่างไร?
+     ตอบ Multi-stage build → ลดขนาด image, ปลอดภัย, โหลดเร็ว
+   
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+     ตอบ Code coverage → ดูว่าโค้ดส่วนไหนถูกทดสอบแล้ว ลด bug, ชี้จุดเพิ่ม test
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+     ตอบ Health check → ตรวจสอบ container, restart อัตโนมัติ, ระบบเสถียร
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
-
+     ตอบ Render vs Railway → Render = production/stable, Railway = prototype/easy deploy
 
 ---
 
