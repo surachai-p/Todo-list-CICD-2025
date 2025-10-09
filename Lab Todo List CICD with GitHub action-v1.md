@@ -1380,16 +1380,111 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
-# แนบรูปผลการทดลองที่นี่
+<img width="881" height="454" alt="image" src="https://github.com/user-attachments/assets/4e05cf38-ebb5-4b9e-b2d0-0cb2d36b43f7" />
 
-``` 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
+Code (routes.py)
+@api.route('/health', methods=['GET'])
+def health_check():
+    try:
+        db.session.execute(db.text('SELECT 1'))
+        return jsonify({'status': 'healthy', 'database': 'connected'}), 200
+    except Exception:
+        return jsonify({'status': 'unhealthy', 'database': 'disconnected', 'error': 'Database connection failed'}), 503
 
+Code (test_app.py)
+class TestHealthCheck:
+    def test_health_endpoint_success(self, client):
+        response = client.get('/api/health')
+        assert response.status_code == 200
+        data = response.get_json()
+        assert data['status'] == 'healthy'
+        assert data['database'] == 'connected'
+    
+    @patch('app.routes.db.session.execute')
+    def test_health_endpoint_database_error(self, mock_execute, client):
+        mock_execute.side_effect = Exception('Database connection failed')
+        response = client.get('/api/health')
+        assert response.status_code == 503
+test แรก ตรวจสอบว่าถ้า database ใช้งานได้ จะต้องได้ status = healthy, HTTP 200
+test ที่สอง mock ให้ database ล่ม → ต้องได้ status = unhealthy, HTTP 503
 
+คู่ที่ 2: Create Todo
+Code (routes.py)
+@api.route('/todos', methods=['POST'])
+def create_todo():
+    data = request.get_json()
+    if not data or not data.get('title'):
+        return jsonify({'success': False, 'error': 'Title is required'}), 400
+    try:
+        todo = Todo(title=data['title'], description=data.get('description', ''))
+        db.session.add(todo)
+        db.session.commit()
+        return jsonify({'success': True, 'data': todo.to_dict(), 'message': 'Todo created successfully'}), 201
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': 'Failed to create todo'}), 500
+
+Code (test_app.py)
+def test_create_todo_with_full_data(self, client):
+    todo_data = {'title': 'Test Todo', 'description': 'This is a test todo'}
+    response = client.post('/api/todos', json=todo_data)
+    assert response.status_code == 201
+    data = response.get_json()
+    assert data['success'] is True
+    assert data['data']['title'] == 'Test Todo'
+
+def test_create_todo_without_title(self, client):
+    response = client.post('/api/todos', json={})
+    assert response.status_code == 400
+    data = response.get_json()
+    assert data['success'] is False
+    assert 'Title is required' in data['error']
+
+กรณีปกติ: ส่ง title+description ครบ → จะสร้าง todo ได้ (201 Created)
+กรณีผิดพลาด: ไม่ส่ง title → จะได้ error 400 (Title is required)
+
+คู่ที่ 3: Update Todo
+Code (routes.py)
+@api.route('/todos/<int:todo_id>', methods=['PUT'])
+def update_todo(todo_id):
+    todo = Todo.query.get(todo_id)
+    if not todo:
+        return jsonify({'success': False, 'error': 'Todo not found'}), 404
+    data = request.get_json()
+    try:
+        if 'title' in data: todo.title = data['title']
+        if 'description' in data: todo.description = data['description']
+        if 'completed' in data: todo.completed = data['completed']
+        db.session.commit()
+        return jsonify({'success': True, 'data': todo.to_dict(), 'message': 'Todo updated successfully'}), 200
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': 'Failed to update todo'}), 500
+
+Code (test_app.py)
+def test_update_todo_title(self, client, app):
+    with app.app_context():
+        todo = Todo(title='Original Title')
+        db.session.add(todo)
+        db.session.commit()
+        todo_id = todo.id
+    
+    update_data = {'title': 'Updated Title'}
+    response = client.put(f'/api/todos/{todo_id}', json=update_data)
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['data']['title'] == 'Updated Title'
+
+def test_update_nonexistent_todo(self, client):
+    response = client.put('/api/todos/9999', json={'title': 'Updated'})
+    assert response.status_code == 404
+
+กรณีปกติ: อัปเดต title ของ todo ที่มีอยู่แล้ว → ต้องได้ status 200 และข้อมูลใหม่
+กรณีผิดพลาด: ส่ง id ที่ไม่มีใน DB → ต้องได้ 404 (Todo not found)
 ```
 
 
