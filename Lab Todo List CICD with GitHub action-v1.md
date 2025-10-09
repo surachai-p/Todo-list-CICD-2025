@@ -1380,15 +1380,41 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
-# แนบรูปผลการทดลองที่นี่
+``plaintext
+![alt text](image.png)
+![alt text](image-1.png)
 
 ``` 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
-```plaintext
-# ตอบคำถามที่นี่
+```python
+def test_root_endpoint(self, client):
+    """Test root endpoint returns API info"""
+    response = client.get('/')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert 'message' in data
+    assert 'version' in data
+    assert 'endpoints' in data
 
+คู่กับ
+
+@app.route('/')
+def index():
+    return jsonify({
+        'message': 'Flask Todo API',
+        'version': '1.0.0',
+        'endpoints': {
+            'health': '/api/health',
+            'todos': '/api/todos'
+        }
+    })
+
+โค้ดนี้ทดสอบว่า route '/' ของแอป Flask สามารถตอบกลับข้อมูล JSON ได้ถูกต้อง
+client.get('/') เรียก HTTP GET ไปยังหน้า root
+assert response.status_code == 200 ตรวจว่าตอบกลับปกติ
+ตรวจสอบว่าข้อมูล JSON ที่ได้มี key message, version, endpoints ครบ
+สรุปว่า test นี้ใช้ตรวจว่า “หน้าแรกของ API” ทำงานถูกต้องและแสดงข้อมูลเวอร์ชันครบถ้วน
 
 ```
 
