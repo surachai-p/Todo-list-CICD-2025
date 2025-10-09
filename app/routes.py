@@ -1,5 +1,4 @@
 from flask import Blueprint, request, jsonify
-from flask_limiter.util import get_remote_address
 from app.models import db, Todo
 from sqlalchemy.exc import SQLAlchemyError
 

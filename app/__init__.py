@@ -21,10 +21,10 @@ def create_app(config_name=None):
 
     # Initialize extensions
     db.init_app(app)
-    
+
     # Initialize Flask-Migrate
-    migrate = Migrate(app, db)
-    
+    Migrate(app, db)
+
     # Initialize CORS
     CORS(app, resources={
         r"/api/*": {
@@ -33,14 +33,14 @@ def create_app(config_name=None):
             "allow_headers": ["Content-Type"]
         }
     })
-    
+
     # Initialize Rate Limiting
-    limiter = Limiter(
+    Limiter(
         app=app,
         key_func=get_remote_address,
         default_limits=["200 per day", "50 per hour"]
     )
-    
+
     # Setup logging
     setup_logging(app)
 
