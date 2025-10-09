@@ -1380,12 +1380,12 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
+``plaintext
 # แนบรูปผลการทดลองที่นี่
 
 ![messageImage_1759980717923](https://github.com/user-attachments/assets/543163cd-c087-4e82-a3a9-f375d83e16e8)
 
-``` 
+``
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
