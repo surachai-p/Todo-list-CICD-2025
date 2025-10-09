@@ -1895,10 +1895,10 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
-- [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
+- [x] Render Database สร้างเสร็จและสถานะ "Available"
+- [x] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [x] Railway Database และ Web Service ทำงานปกติ
+- [x] สร้าง GitHub Secrets ครบ 5 ตัว
 - [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
 - [ ] URL ไม่มี `/` ท้าย
 - [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
@@ -2140,14 +2140,39 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+      - เพื่อให้แต่ละ service ทำงานอย่างอิสระ ไม่รบกวนกัน (Isolation)
+      - สามารถอัปเดต รีสตาร์ท หรือสเกลขยายเฉพาะส่วนได้
+      - เพิ่มความปลอดภัย (จำกัดสิทธิ์และพอร์ตเฉพาะที่จำเป็น)
+      - ง่ายต่อการดูแล ปรับเปลี่ยน หรือทดสอบแยกกัน
+      - ใช้งานร่วมกับ Docker Compose เพื่อจำลองระบบจริงได้สมบูรณ์ในเครื่องเดียว
    - Multi-stage build มีประโยชน์อย่างไร?
-
+      - ลดขนาด image ให้เล็กลง เนื่องจากไม่ต้องเก็บเครื่องมือ build
+      - ทำให้ build เร็วขึ้น ด้วยการ cache layer จาก stage ก่อนหน้า
+      - ปลอดภัยขึ้น เพราะ runtime image ไม่มี compiler หรือไฟล์ที่ไม่จำเป็น
+      - แยกขั้นตอนการ build และ run อย่างชัดเจน ง่ายต่อการดูแลใน production
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
-
+      - ใช้วัดเปอร์เซ็นต์ของโค้ดที่ถูกทดสอบจริง
+      - ช่วยระบุส่วนของโปรแกรมที่ยังไม่มี test → ป้องกันบั๊กในอนาคต
+      - ใช้เป็นเกณฑ์ควบคุมคุณภาพใน CI/CD เช่น `--cov-fail-under=90`
+      - สนับสนุนการ refactor อย่างมั่นใจ เพราะรู้ว่า test ครอบคลุมครบแล้ว
+      - เป็นตัวบ่งชี้ความพร้อมของระบบก่อน deploy
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+     - ใช้ตรวจสอบความพร้อมของระบบก่อนส่งทราฟฟิกจริง
+     - ช่วยให้ platform (Render/Railway) รู้ว่า container ทำงานปกติ
+     - ใช้ใน CI/CD pipeline เพื่อยืนยันว่า deploy สำเร็จจริง (ไม่ใช่แค่ build ผ่าน)
+     - ถ้า service ล้ม ระบบสามารถ restart อัตโนมัติได้
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+
+      | หัวข้อ | **Render** | **Railway** |
+      |--------|-------------|-------------|
+      | **รูปแบบการ Deploy** | ใช้ GitHub Integration หรือ Deploy Hook URL | ใช้ Railway CLI (`railway up`) |
+      | **การจัดการ Database** | มี PostgreSQL ภายใน (Internal DB URL) | มี PostgreSQL ในโปรเจกต์เดียวกัน (อ้าง `${{Postgres.DATABASE_URL}}`) |
+      | **การตั้งค่า Environment Variables** | ตั้งผ่านหน้าเว็บง่ายๆ | รองรับ Variable Linking ระหว่าง services |
+      | **Health Check & Logs** | มีระบบ Health Check และ Deploy Logs โดยอัตโนมัติ | มี Realtime Logs และ Manual Deploy |
+      | **Free Tier Behavior** | Service จะ sleep ถ้าไม่มีการใช้งาน 15 นาที | ต้องเปิด Public Networking เพื่อเข้าถึงผ่าน URL |
+      | **จุดเด่นหลัก** | สะดวกสำหรับ auto-deploy ผ่าน GitHub Actions | ยืดหยุ่นสำหรับสั่ง deploy ผ่าน CLI หรือ pipeline |
 
 
 ---
