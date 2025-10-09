@@ -1380,16 +1380,41 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
+plaintext
 # แนบรูปผลการทดลองที่นี่
+<img width="966" height="716" alt="image" src="https://github.com/user-attachments/assets/d744fa92-21d7-4455-8c0e-fd5cc8a2517b" />
+<img width="1146" height="637" alt="image" src="https://github.com/user-attachments/assets/efe5924c-5042-4560-b333-21752ee4c0e1" />
 
-``` 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
-# ตอบคำถามที่นี่
-
-
+1) Health Check
+Test: TestHealthCheck.test_health_endpoint_success และ test_health_endpoint_database_error
+Code: @api.route('/health') → health_check() ใน app/routes.py
+การทำงาน
+กรณีปกติ: เรียก db.session.execute(db.text('SELECT 1')) ถ้าสำเร็จ คืน 200 พร้อม {"status":"healthy","database":"connected"}
+กรณีฐานข้อมูลล้มเหลว: mock ให้ execute() โยน Exception ทดสอบว่าคืน 503 พร้อม {"status":"unhealthy","database":"disconnected"}
+---
+2) สร้าง Todo (Create)
+Test:
+TestTodoAPI.test_create_todo_with_full_data
+TestTodoAPI.test_create_todo_with_title_only
+TestTodoAPI.test_create_todo_without_title
+TestTodoAPI.test_create_todo_database_error
+Code: @api.route('/todos', methods=['POST']) → create_todo() ใน app/routes.py
+การทำงาน
+ส่ง JSON มี title (และอาจมี description) → สร้าง Todo บันทึก DB → คืน 201 พร้อมข้อมูลที่สร้าง
+ไม่ส่ง title → คืน 400 พร้อมข้อความผิดพลาด “Title is required”
+Mock ให้ db.session.commit() ล้มเหลว → ระบบ rollback และคืน 500
+---
+3) อ่าน Todo รายตัว (Read by ID)
+Test:
+TestTodoAPI.test_get_todo_by_id
+TestTodoAPI.test_get_nonexistent_todo
+Code: @api.route('/todos/<int:todo_id>', methods=['GET']) → get_todo(todo_id)
+การทำงาน
+เมื่อมีอยู่จริง: query ด้วย Todo.query.get(todo_id) แล้วคืน 200 + data ของ todo
+ไม่พบ: คืน 404 พร้อม {success: False, error: 'Todo not found'}
 ```
 
 
@@ -1730,13 +1755,12 @@ https://flask-todo-app.onrender.com
 **เพิ่ม RENDER_DEPLOY_HOOK_URL และ RENDER_APP_URL บน GitHub Repository**
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
-```bash
+
 # บันทึกรูปผลการทำงานที่นี่
-``` 
 
----
+<img width="1918" height="926" alt="Screenshot 2025-10-09 154154" src="https://github.com/user-attachments/assets/dd989e62-7a74-4c82-b7cc-1f56d0198be6" />
 
-
+<img width="1918" height="805" alt="image" src="https://github.com/user-attachments/assets/2ee949ff-b013-4d00-b325-d63394f691a5" />
 
 ### ขั้นตอนที่ 7.2: Deploy to Railway
 
@@ -1977,6 +2001,7 @@ git push origin main
 - คลิกที่ job ที่ failed
 - อ่าน error logs
 - แก้ไขปัญหาแล้ว push ใหม่
+<img width="1918" height="972" alt="image" src="https://github.com/user-attachments/assets/b0133fd2-4ed7-42e1-9abe-7f8081589f06" />
 
 ### ขั้นตอนที่ 8.3: ทดสอบ Deployed Application
 
@@ -2142,18 +2167,24 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+   - Ans ปลอดภัยกว่า, แยกสเกลได้, จัดการง่าย
    - Multi-stage build มีประโยชน์อย่างไร?
+   -  Ans ลดขนาด image, เร็ว, ปลอดภัย
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+   - Ans ช่วยดูว่า test ครอบคลุมโค้ดแค่ไหน ป้องกัน bug และ regression
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+   - Ans ตรวจว่า service ยังทำงานและพร้อมรับโหลด (ใช้ auto-restart ได้)
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+   - Ans Render: เสถียร เหมาะโปรดักชัน
+         Railway: ใช้ง่าย เหมาะทดสอบหรือโปรเจ็กต์เล็ก
 
 
 ---
-
+https://github.com/rattapum1269/flask-todo-cicd1.git
 **แหล่งข้อมูลเพิ่มเติม**:
 - [Flask Documentation](https://flask.palletsprojects.com/)
 - [Docker Best Practices](https://docs.docker.com/develop/dev-best-practices/)
