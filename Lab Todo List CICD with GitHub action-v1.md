@@ -2001,6 +2001,7 @@ git push origin main
 - คลิกที่ job ที่ failed
 - อ่าน error logs
 - แก้ไขปัญหาแล้ว push ใหม่
+<img width="1918" height="972" alt="image" src="https://github.com/user-attachments/assets/b0133fd2-4ed7-42e1-9abe-7f8081589f06" />
 
 ### ขั้นตอนที่ 8.3: ทดสอบ Deployed Application
 
