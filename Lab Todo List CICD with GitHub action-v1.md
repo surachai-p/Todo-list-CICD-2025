@@ -2005,6 +2005,7 @@ curl -X POST https://your-app.up.railway.app/api/todos \
 # Get todos
 curl https://your-app.up.railway.app/api/todos
 ```
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/aad614de-05c0-413a-a79f-feb96ce4515c" />
 
 ---
 
@@ -2135,9 +2136,6 @@ docker-compose up -d
 - [x] Health checks ทำงานถูกต้อง
 - [x] Auto-deployment ทำงานเมื่อ push code ใหม่
 
-<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/aad614de-05c0-413a-a79f-feb96ce4515c" />
-
-
 ### 10.2 คำถามทบทวน
 
 
@@ -2148,11 +2146,13 @@ docker-compose up -d
       - เพิ่มความปลอดภัย (จำกัดสิทธิ์และพอร์ตเฉพาะที่จำเป็น)
       - ง่ายต่อการดูแล ปรับเปลี่ยน หรือทดสอบแยกกัน
       - ใช้งานร่วมกับ Docker Compose เพื่อจำลองระบบจริงได้สมบูรณ์ในเครื่องเดียว
+      - Isolation, รีสตาร์ท/สเกลเฉพาะส่วนได้, เพิ่มความปลอดภัย (เปิดพอร์ตเท่าที่จำเป็น), ทดแทน/อัปเกรดได้ง่าย
    - Multi-stage build มีประโยชน์อย่างไร?
       - ลดขนาด image ให้เล็กลง เนื่องจากไม่ต้องเก็บเครื่องมือ build
       - ทำให้ build เร็วขึ้น ด้วยการ cache layer จาก stage ก่อนหน้า
       - ปลอดภัยขึ้น เพราะ runtime image ไม่มี compiler หรือไฟล์ที่ไม่จำเป็น
       - แยกขั้นตอนการ build และ run อย่างชัดเจน ง่ายต่อการดูแลใน production
+      - Multi-stage build → ลดขนาด image (ตัด compiler/headers ออก), build เร็วขึ้น, runtime สะอาดและปลอดภัยกว่า
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
       - ใช้วัดเปอร์เซ็นต์ของโค้ดที่ถูกทดสอบจริง
@@ -2160,12 +2160,17 @@ docker-compose up -d
       - ใช้เป็นเกณฑ์ควบคุมคุณภาพใน CI/CD เช่น `--cov-fail-under=90`
       - สนับสนุนการ refactor อย่างมั่นใจ เพราะรู้ว่า test ครอบคลุมครบแล้ว
       - เป็นตัวบ่งชี้ความพร้อมของระบบก่อน deploy
+      - มองเห็นโค้ดที่ยังไม่ถูกทดสอบ → อุดรูรั่วก่อนขึ้น prod
+      - ตั้งเกณฑ์ใน CI (--cov-fail-under=90) เพื่อรักษาคุณภาพระยะยาว
+      - กล้าทำ refactor เพราะมี safety net
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
      - ใช้ตรวจสอบความพร้อมของระบบก่อนส่งทราฟฟิกจริง
      - ช่วยให้ platform (Render/Railway) รู้ว่า container ทำงานปกติ
      - ใช้ใน CI/CD pipeline เพื่อยืนยันว่า deploy สำเร็จจริง (ไม่ใช่แค่ build ผ่าน)
      - ถ้า service ล้ม ระบบสามารถ restart อัตโนมัติได้
+     - ใช้ readiness/liveness ตรวจความพร้อมจริง (หลัง migrate/เชื่อม DB)
+     - Pipeline ใช้ยืนยัน “deploy ไม่ใช่แค่สำเร็จ แต่พร้อมใช้งาน”
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
 
       | หัวข้อ | **Render** | **Railway** |
@@ -2177,7 +2182,8 @@ docker-compose up -d
       | **Free Tier Behavior** | Service จะ sleep ถ้าไม่มีการใช้งาน 15 นาที | ต้องเปิด Public Networking เพื่อเข้าถึงผ่าน URL |
       | **จุดเด่นหลัก** | สะดวกสำหรับ auto-deploy ผ่าน GitHub Actions | ยืดหยุ่นสำหรับสั่ง deploy ผ่าน CLI หรือ pipeline |
 
-
+      - Render: ง่ายกับ GitHub integration + Deploy Hook, มี Internal DB URL, เหมาะ auto-deploy จาก main
+      - Railway: เด่นที่ CLI, ผูก Variables แบบ reference ข้าม service, เหมาะงานที่อยาก control ด้วยคำสั่ง/สคริปต์
 ---
 
 **แหล่งข้อมูลเพิ่มเติม**:
