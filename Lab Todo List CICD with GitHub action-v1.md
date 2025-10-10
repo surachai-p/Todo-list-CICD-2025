@@ -1899,9 +1899,9 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 - [x] Render Web Service deploy สำเร็จและสถานะ "Live"
 - [x] Railway Database และ Web Service ทำงานปกติ
 - [x] สร้าง GitHub Secrets ครบ 5 ตัว
-- [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [x] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
+- [x] URL ไม่มี `/` ท้าย
+- [x] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2122,18 +2122,21 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [x] สร้าง GitHub repository และ clone ลงเครื่อง
+- [x] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [x] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [x] สร้าง Dockerfile ที่ optimize แล้ว
+- [x] สร้าง docker-compose.yml ที่แยก services
+- [x] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [x] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [x] Deploy ไปยัง Render สำเร็จ
+- [x] Deploy ไปยัง Railway สำเร็จ
+- [x] ทดสอบ API endpoints บน production
+- [x] Health checks ทำงานถูกต้อง
+- [x] Auto-deployment ทำงานเมื่อ push code ใหม่
+
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/aad614de-05c0-413a-a79f-feb96ce4515c" />
+
 
 ### 10.2 คำถามทบทวน
 
