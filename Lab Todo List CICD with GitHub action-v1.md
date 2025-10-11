@@ -1380,17 +1380,42 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
+plaintext
 # แนบรูปผลการทดลองที่นี่
-
-``` 
+![alt text](image.png)
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
-```plaintext
+plaintext
 # ตอบคำถามที่นี่
+1.delete_todo() หน้าที่:ลบ Todo ตาม id ที่ระบุ แล้วส่งข้อความยืนยันการลบกลับไป
+เทสเคส:test_delete_todo — ลบ Todo ที่มีอยู่จริง
 
+    test_delete_nonexistent_todo — ลบ Todo ที่ไม่มีอยู่
 
-```
+    test_delete_todo_database_error — ทดสอบเมื่อเกิดข้อผิดพลาดจากฐานข้อมูล
+2.create_todo()หน้าที่:รับข้อมูล title และ description จาก JSON แล้วสร้าง Todo ใหม่ในฐานข้อมูล พร้อมส่งข้อมูล Todo ที่สร้างสำเร็จกลับไป
+เทสเคส:test_create_todo_with_full_data — สร้าง Todo ด้วยข้อมูลครบ
+
+    test_create_todo_with_title_only — สร้าง Todo มีแค่ title
+
+    test_create_todo_without_title — ไม่มี title → ควรล้มเหลว
+
+    test_create_todo_with_none_data — ไม่มีข้อมูลเลย → ควรล้มเหลว
+
+    test_create_todo_database_error — ทดสอบเมื่อฐานข้อมูลมีปัญหา
+3.update_todo()หน้าที่:อัปเดต Todo ตาม id ที่ระบุ โดยเปลี่ยน title, description, หรือ completed ตามข้อมูลที่ส่งมา
+เทสเคส:test_update_todo_title — อัปเดตเฉพาะ title
+
+    test_update_todo_description — อัปเดตเฉพาะ description
+
+    test_update_todo_completed_status — อัปเดตสถานะ completed
+
+    test_update_todo_all_fields — อัปเดตทุกฟิลด์
+
+    test_update_nonexistent_todo — อัปเดต Todo ที่ไม่มีอยู่
+
+    test_update_todo_database_erro
+
 
 
 ### ขั้นตอนที่ 5.4: Cleanup  (ไม่ต้องทดลอง สามารถข้ามได้)
@@ -1730,9 +1755,9 @@ https://flask-todo-app.onrender.com
 **เพิ่ม RENDER_DEPLOY_HOOK_URL และ RENDER_APP_URL บน GitHub Repository**
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
-```bash
+bash
 # บันทึกรูปผลการทำงานที่นี่
-``` 
+![alt text](image-1.png)
 
 ---
 
@@ -1897,9 +1922,9 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
-- [ ] Railway Database และ Web Service ทำงานปกติ
+- [✅] Render Database สร้างเสร็จและสถานะ "Available"
+- [✅] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [✅] Railway Database และ Web Service ทำงานปกติ
 - [ ] สร้าง GitHub Secrets ครบ 5 ตัว
 - [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
 - [ ] URL ไม่มี `/` ท้าย
@@ -2124,13 +2149,13 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [✅] สร้าง GitHub repository และ clone ลงเครื่อง
+- [✅] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [✅] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [✅] สร้าง Dockerfile ที่ optimize แล้ว
+- [✅] สร้าง docker-compose.yml ที่แยก services
+- [✅] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [✅] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
 - [ ] Deploy ไปยัง Render สำเร็จ
 - [ ] Deploy ไปยัง Railway สำเร็จ
 - [ ] ทดสอบ API endpoints บน production
@@ -2142,14 +2167,20 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+เพราะแต่ละส่วนมีหน้าที่ต่างกัน แยกกันจะจัดการง่ายกว่า (อัปเดต, แก้ไข, ขยายระบบ) และลดผลกระทบเมื่อส่วนใดส่วนหนึ่งล่ม
    - Multi-stage build มีประโยชน์อย่างไร?
+ช่วยลดขนาด image เพราะใช้ขั้นตอน build แยกจากขั้นตอน run ทำให้ container สุดท้ายมีเฉพาะไฟล์ที่จำเป็นจริง ๆ
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+ช่วยดูว่ามีส่วนของโค้ดใดที่ยังไม่ได้ถูกทดสอบ เพื่อปรับปรุงคุณภาพและความน่าเชื่อถือของระบบ
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+ใช้ตรวจสอบว่าแอปยังทำงานปกติหรือไม่ ระบบจะรู้ได้ว่าควร restart หรือแจ้งเตือนเมื่อบริการล่ม
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+Render: เน้นใช้งานง่าย เหมาะกับเว็บและ API ทั่วไป มีระบบ auto deploy
+Railway: เน้นความยืดหยุ่น รองรับหลายบริการ (DB, backend, worker) และเหมาะกับโปรเจกต์ที่ต้องปรับแต่งมากกว่า
 
 
 ---
