@@ -1798,10 +1798,8 @@ https://flask-todo-app.onrender.com
 
 # บันทึกรูปผลการทำงานที่นี่
 
+
 <img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/ceeb8dd6-aa3e-4b1e-b9c2-0e8a82387f46" />
-
-
----
 
 
 
@@ -1964,13 +1962,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [ ✓ ] Render Database สร้างเสร็จและสถานะ "Available"
+- [ ]✓  Render Web Service deploy สำเร็จและสถานะ "Live"
 - [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
+- [ ✓ ] สร้าง GitHub Secrets ครบ 5 ตัว
 - [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
 - [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [✓  ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2191,14 +2189,14 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
+- [✓  ] สร้าง GitHub repository และ clone ลงเครื่อง
+- [✓ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [ ✓ ] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [ ✓ ] สร้าง Dockerfile ที่ optimize แล้ว
+- [ ✓ ] สร้าง docker-compose.yml ที่แยก services
+- [ ✓ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [ ✓ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [ ✓ ] Deploy ไปยัง Render สำเร็จ
 - [ ] Deploy ไปยัง Railway สำเร็จ
 - [ ] ทดสอบ API endpoints บน production
 - [ ] Health checks ทำงานถูกต้อง
@@ -2209,15 +2207,24 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+หลักการของ Docker คือแยกส่วน (Isolation) แต่ละ container ควรทำหน้าที่เฉพาะของมัน
    - Multi-stage build มีประโยชน์อย่างไร?
+คือการแยกขั้นตอน build กับ runtime ออกจากกัน เช่น
+Stage แรก (builder) → ติดตั้ง dependencies, compile, build ไฟล์
+Stage สอง (runtime) → ใช้เฉพาะผลลัพธ์ที่ build เสร็จแล้ว
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+ช่วยดูว่ามีโค้ดส่วนไหนที่ยังไม่ได้ test
+ลดโอกาส bug ในโค้ดที่ไม่ได้ทดสอบ
+เป็นตัวชี้วัดคุณภาพของ test (ไม่ใช่ 100% แต่ควรมีระดับที่เหมาะสม เช่น 80%)
 
 3. **Deployment**:
-   - Health check endpoint มีความสำคัญอย่างไร?
+   - Health check endpoint มีความสำคัญอย่างไร? 
+   Health check คือ endpoint ที่ใช้เช็กว่า service ยังทำงานปกติไหม (เช่น /health → return 200 OK)
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
-
+Render → เหมาะกับการ deploy โปรเจ็กต์จริงที่ต้องการเสถียร
+Railway → เหมาะกับทดลอง / dev / project prototype
 
 ---
 
