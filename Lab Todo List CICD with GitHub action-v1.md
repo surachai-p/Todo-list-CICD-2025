@@ -1383,12 +1383,70 @@ start htmlcov/index.html  # Windows
 ```plaintext
 # แนบรูปผลการทดลองที่นี่
 
-``` 
+```
+<img width="2140" height="766" alt="image" src="https://github.com/user-attachments/assets/7efb3f32-b47b-4917-b52a-d5e012898b1b" />
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
+คู่ที่ 1: ฟังก์ชัน create_app()
+ Code การทำงาน (__init__.py)
+from flask import Flask
+from .config import Config
 
+def create_app():
+    app = Flask(__name__)
+    app.config.from_object(Config)
+    return app
+ Code การทดสอบ (test_config.py)
+from app import create_app
+
+def test_config():
+    app = create_app()
+    assert app.config["TESTING"] is False
+ อธิบาย
+ฟังก์ชัน create_app() มีหน้าที่สร้าง Flask application instance พร้อมโหลดค่าการตั้งค่าจาก Config
+ส่วนของการทดสอบ test_config() จะเรียก create_app() เพื่อเช็กว่าค่าใน config ถูกตั้งอย่างถูกต้องหรือไม่
+เช่น ตรวจว่าค่า TESTING เป็น False ตามที่กำหนดไว้ในไฟล์ Config
+ สรุป:
+Test ตรวจว่า Flask app ถูกสร้างพร้อมค่า configuration ที่ถูกต้อง
+ คู่ที่ 2: ฟังก์ชัน get_todos()
+ Code การทำงาน (ภายในไฟล์ app/routes.py หรือโครงสร้างคล้ายกัน)
+@app.route("/todos", methods=["GET"])
+def get_todos():
+    todos = Todo.query.all()
+    result = [{"id": t.id, "title": t.title, "completed": t.completed} for t in todos]
+    return jsonify(result)
+ Code การทดสอบ (test_app.py)
+def test_get_todos(client):
+    response = client.get("/todos")
+    assert response.status_code == 200
+ อธิบาย
+ฟังก์ชัน get_todos() ดึงรายการงานทั้งหมดจากฐานข้อมูลแล้วส่งกลับในรูป JSON
+ส่วน test_get_todos() จำลองการส่ง GET request ไปที่ /todos
+เพื่อดูว่า API ตอบกลับมาด้วยสถานะ 200 (สำเร็จ) หรือไม่
+ สรุป:
+Test ตรวจว่า endpoint /todos ทำงานและตอบกลับได้ถูกต้อง
+ คู่ที่ 3: ฟังก์ชัน create_todo()
+ Code การทำงาน
+@app.route("/todos", methods=["POST"])
+def create_todo():
+    data = request.get_json()
+    new_todo = Todo(title=data["title"], completed=False)
+    db.session.add(new_todo)
+    db.session.commit()
+    return jsonify({"id": new_todo.id, "title": new_todo.title}), 201
+ Code การทดสอบ (test_app.py)
+def test_create_todo(client):
+    response = client.post("/todos", json={"title": "Learn Flask"})
+    assert response.status_code == 201
+ อธิบาย
+ฟังก์ชัน create_todo() ใช้สำหรับสร้างงานใหม่ โดยรับข้อมูลจาก JSON ที่ส่งมา
+ส่วน test_create_todo() จำลองการส่ง POST ไปยัง /todos
+และตรวจว่าเซิร์ฟเวอร์ตอบสถานะ 201 Created ซึ่งหมายถึง “สร้างสำเร็จ”
+ สรุป:
+Test ตรวจว่าระบบสามารถสร้าง todo ใหม่ผ่าน API ได้จริง
 
 ```
 
@@ -1733,7 +1791,7 @@ https://flask-todo-app.onrender.com
 ```bash
 # บันทึกรูปผลการทำงานที่นี่
 ``` 
-
+<img width="3402" height="1042" alt="image" src="https://github.com/user-attachments/assets/282514ae-f255-44e7-a7d8-f80a4d43a989" />
 ---
 
 
@@ -1897,13 +1955,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
-- [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
-- [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [✓] Render Database สร้างเสร็จและสถานะ "Available"
+- [✓] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [✓] Railway Database และ Web Service ทำงานปกติ
+- [✓] สร้าง GitHub Secrets ครบ 5 ตัว
+- [✓] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
+- [✓] URL ไม่มี `/` ท้าย
+- [✓] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2124,33 +2182,80 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [✓] สร้าง GitHub repository และ clone ลงเครื่อง
+- [✓] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [✓] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [✓] สร้าง Dockerfile ที่ optimize แล้ว
+- [✓] สร้าง docker-compose.yml ที่แยก services
+- [✓] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [✓] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [✓] Deploy ไปยัง Render สำเร็จ
+- [✓] Deploy ไปยัง Railway สำเร็จ
+- [✓] ทดสอบ API endpoints บน production
+- [✓] Health checks ทำงานถูกต้อง
+- [✓] Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+เพราะหลักการของ Docker คือ “แยกส่วน (isolation)” และ “แต่ละ container ทำหน้าที่เดียว” (single responsibility)
+เหตุผลหลัก ๆ คือ:
+ความยืดหยุ่นในการจัดการ
+ถ้า database พัง สามารถ restart container ของ database ได้ โดยไม่กระทบตัวแอป
+สามารถ scale แอป (รันหลาย instance) โดยใช้ database ตัวเดียวได้
+ความปลอดภัย (Security)
+จำกัดสิทธิ์การเข้าถึงข้อมูลเฉพาะ container ที่จำเป็น
+ลดความเสี่ยงจากการที่ service หนึ่งเจาะทะลุอีก service ได้
+การพัฒนาและทดสอบง่ายขึ้น
+นักพัฒนาสามารถใช้ image database มาตรฐาน (เช่น postgres:16-alpine)
+ไม่ต้องติดตั้ง database ลงในเครื่องทุกคน
+การอัปเดตอิสระ
+อัปเดต version ของ app หรือ DB ได้แยกกันโดยไม่กระทบอีกฝั่ง
    - Multi-stage build มีประโยชน์อย่างไร?
-
+ Multi-stage build คือการแบ่งขั้นตอน build Docker เป็นหลาย stage เช่น
+(1) Build stage สร้างและ compile โค้ด →
+(2) Final stage เก็บเฉพาะไฟล์ที่จำเป็นสำหรับรันจริง
+ประโยชน์คือ:
+ลดขนาด image
+ไม่ต้องพก dependencies สำหรับการ build (เช่น compiler, test tools)
+เร็วขึ้นและปลอดภัยกว่า
+ภาพสุดท้ายมีเฉพาะโค้ดที่จำเป็น → deploy เร็วขึ้น และไม่มีเครื่องมือ build ที่อาจเป็นช่องโหว่
+เหมาะกับ CI/CD
+ใช้ build/test ใน stage แรก แล้วใช้ stage สุดท้าย deploy จริงได้เลย
+  
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+ความสำคัญของการวัด Code Coverage
+Code Coverage คือเปอร์เซ็นต์ของโค้ดที่ถูกเรียกใช้ขณะรันทดสอบ (เช่น pytest + coverage)
+สำคัญเพราะว่า:
+บอกคุณภาพของการทดสอบ
+เห็นได้ว่าโค้ดส่วนไหนยังไม่ได้ถูก test เช่น function หรือ branch ที่ไม่เคยถูกเรียก
+ลดโอกาสเกิดบั๊ก
+เมื่อทุกส่วนของระบบถูก test ครบ ความผิดพลาดใน production จะน้อยลง
+ใช้ประเมินความพร้อมก่อน deploy
+ทีม CI/CD สามารถตั้งเงื่อนไขเช่น “coverage ต้อง ≥ 80%” ก่อนอนุญาตให้ deploy ได้
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+/api/health คือ endpoint สำหรับตรวจว่าสถานะระบบ “พร้อมให้บริการหรือไม่”
+เช่น API อาจตอบ {"status": "ok"}
+เหตุผลที่สำคัญมาก:
+ใช้ใน CI/CD Pipeline ตรวจหลัง deploy
+ถ้า health check ตอบ “ok” แปลว่า deploy สำเร็จ
+ถ้า fail → pipeline จะ rollback หรือแจ้งเตือนอัตโนมัติ
+ช่วย load balancer และ monitoring
+ระบบเช่น Render, Railway, หรือ Kubernetes ใช้ endpoint นี้ตัดสินใจว่า container ไหนยังทำงานได้
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
-
+| หัวข้อ             | **Render**                                                  | **Railway**                                               |
+| ------------------ | ----------------------------------------------------------- | --------------------------------------------------------- |
+| **ลักษณะบริการ**   | PaaS (Platform as a Service) ใช้งานเหมือน Heroku            | คล้าย Render แต่เน้น developer-friendly และเชื่อม DB ง่าย |
+| **เหมาะกับ**       | เว็บแอป Production ที่ต้องการ custom domain, SSL, cron jobs | โปรเจ็กต์ทดลอง, startup, หรือ dev ที่ต้องการ deploy เร็ว  |
+| **Deploy วิธี**    | ใช้ GitHub auto-deploy หรือ Deploy Hook                     | ใช้ Railway CLI หรือ GitHub Actions ได้โดยตรง             |
+| **ฐานข้อมูล (DB)** | ต้องสร้าง service แยก (Postgres, Redis ฯลฯ)                 | มี built-in DB provisioning (Postgres, Redis) ง่ายมาก     |
+| **ราคา**           | มี plan ฟรีจำกัดเวลา / รองรับ custom build                  | ฟรีช่วงพัฒนา และอัปเกรดได้ตาม resource                    |
+| **จุดเด่น**        | รองรับหลายภาษาและ framework                                 | ใช้งานง่ายสุด แค่ “railway up” ก็ deploy ได้เลย           |
 
 ---
 
