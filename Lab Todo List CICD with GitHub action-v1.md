@@ -1384,11 +1384,8 @@ start htmlcov/index.html  # Windows
  
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
-```plaintext
-# ตอบคำถามที่นี่
+<img width="446" height="663" alt="image" src="https://github.com/user-attachments/assets/18f402f3-a765-4604-96a9-971afcf4c403" />
 
-
-```
 
 
 ### ขั้นตอนที่ 5.4: Cleanup  (ไม่ต้องทดลอง สามารถข้ามได้)
@@ -1728,9 +1725,9 @@ https://flask-todo-app.onrender.com
 **เพิ่ม RENDER_DEPLOY_HOOK_URL และ RENDER_APP_URL บน GitHub Repository**
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
-```bash
-# บันทึกรูปผลการทำงานที่นี่
-``` 
+<img width="1877" height="555" alt="image" src="https://github.com/user-attachments/assets/44d353c4-e88a-4eec-a7a8-73d238cae66a" />
+
+
 
 ---
 
