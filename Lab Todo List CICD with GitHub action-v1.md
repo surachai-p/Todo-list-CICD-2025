@@ -1380,17 +1380,12 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
-# แนบรูปผลการทดลองที่นี่
-
-``` 
+<img width="737" height="449" alt="สกรีนช็อต 2025-10-09 163345" src="https://github.com/user-attachments/assets/3cb74d30-b2d8-4d24-90f4-6875c83dea65" />
+ 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
-```plaintext
-# ตอบคำถามที่นี่
+<img width="446" height="663" alt="image" src="https://github.com/user-attachments/assets/18f402f3-a765-4604-96a9-971afcf4c403" />
 
-
-```
 
 
 ### ขั้นตอนที่ 5.4: Cleanup  (ไม่ต้องทดลอง สามารถข้ามได้)
@@ -1730,9 +1725,9 @@ https://flask-todo-app.onrender.com
 **เพิ่ม RENDER_DEPLOY_HOOK_URL และ RENDER_APP_URL บน GitHub Repository**
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
-```bash
-# บันทึกรูปผลการทำงานที่นี่
-``` 
+<img width="1877" height="555" alt="image" src="https://github.com/user-attachments/assets/44d353c4-e88a-4eec-a7a8-73d238cae66a" />
+
+
 
 ---
 
@@ -1897,13 +1892,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
-- [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
-- [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [✅] Render Database สร้างเสร็จและสถานะ "Available"
+- [✅] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [✅] Railway Database และ Web Service ทำงานปกติ
+- [✅] สร้าง GitHub Secrets ครบ 5 ตัว
+- [✅] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
+- [✅] URL ไม่มี `/` ท้าย
+- [✅] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2124,18 +2119,18 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [✅] สร้าง GitHub repository และ clone ลงเครื่อง
+- [✅] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [✅] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [✅] สร้าง Dockerfile ที่ optimize แล้ว
+- [✅] สร้าง docker-compose.yml ที่แยก services
+- [✅] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [✅] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [✅] Deploy ไปยัง Render สำเร็จ
+- [✅] Deploy ไปยัง Railway สำเร็จ
+- [✅] ทดสอบ API endpoints บน production
+- [✅] Health checks ทำงานถูกต้อง
+- [✅] Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
