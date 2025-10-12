@@ -1380,16 +1380,81 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
+plaintext
 # แนบรูปผลการทดลองที่นี่
 
-``` 
+https://github.com/Paphattssorn/Todo-list-CICD-2025/blob/main/Lab%20Todo%20List%20CICD%20with%20GitHub%20action-v1.md
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
 
+1. Health Check
+- โค้ดจริง (app/routes.py)
+@api.route('/health', methods=['GET'])
+def health_check():
+    db.session.execute(db.text('SELECT 1'))
+    return jsonify({'status': 'healthy', 'database': 'connected'}), 200
 
+- โค้ดทดสอบ (tests/test_app.py)
+def test_health_endpoint(self, client):
+    response = client.get('/api/health')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['status'] == 'healthy'
+อธิบายโค้ด : Test นี้จะส่ง request ไปที่ /api/health แล้วเช็กว่า
+ระบบตอบกลับด้วย HTTP 200 และ field "status" มีค่า "healthy"
+หมายความว่า API และ Database พร้อมทำงานปกติ
+
+2. สร้าง Todo ใหม่
+- โค้ดจริง (app/routes.py)
+@api.route('/todos', methods=['POST'])
+def create_todo():
+    data = request.get_json()
+    todo = Todo(title=data['title'], description=data.get('description', ''))
+    db.session.add(todo)
+    db.session.commit()
+    return jsonify({'success': True, 'data': todo.to_dict()}), 201
+
+- โค้ดทดสอบ (tests/test_app.py)
+def test_create_todo(self, client):
+    todo_data = {'title': 'Test Todo', 'description': 'This is a test todo'}
+    response = client.post('/api/todos', json=todo_data)
+    data = response.get_json()
+    assert response.status_code == 201
+    assert data['success'] is True
+    assert data['data']['title'] == 'Test Todo'
+
+คำอธิบายโค้ด : Test นี้จำลองการส่งข้อมูล JSON ไปยัง /api/todos
+เพื่อตรวจว่า API สร้าง Todo ได้จริงไหม ถ้าสำเร็จ ต้องได้สถานะ 201 (Created)
+และข้อมูลที่ตอบกลับมี "title" ตรงกับที่ส่งไป
+
+3. ลบ Todo
+- โค้ดจริง (app/routes.py)
+@api.route('/todos/<int:todo_id>', methods=['DELETE'])
+def delete_todo(todo_id):
+    todo = Todo.query.get(todo_id)
+    db.session.delete(todo)
+    db.session.commit()
+    return jsonify({'success': True, 'message': 'Todo deleted successfully'}), 200
+
+- โค้ดทดสอบ (tests/test_app.py)
+def test_delete_todo(self, client, app):
+    with app.app_context():
+        todo = Todo(title='To Be Deleted')
+        db.session.add(todo)
+        db.session.commit()
+        todo_id = todo.id
+    
+    response = client.delete(f'/api/todos/{todo_id}')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['success'] is True
+
+คำอธิบายโค้ด: Test นี้จะสร้าง Todo ชั่วคราว แล้วลองลบออก
+จากนั้นตรวจว่า API ตอบกลับว่า "success": True และลบได้จริง
+ยืนยันว่า API ลบข้อมูลจากฐานข้อมูลได้ถูกต้อง
 ```
 
 
@@ -1730,11 +1795,11 @@ https://flask-todo-app.onrender.com
 **เพิ่ม RENDER_DEPLOY_HOOK_URL และ RENDER_APP_URL บน GitHub Repository**
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
-```bash
-# บันทึกรูปผลการทำงานที่นี่
-``` 
 
----
+# บันทึกรูปผลการทำงานที่นี่
+
+
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/ceeb8dd6-aa3e-4b1e-b9c2-0e8a82387f46" />
 
 
 
@@ -1897,13 +1962,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [ ✓ ] Render Database สร้างเสร็จและสถานะ "Available"
+- [ ]✓  Render Web Service deploy สำเร็จและสถานะ "Live"
 - [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
+- [ ✓ ] สร้าง GitHub Secrets ครบ 5 ตัว
 - [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
 - [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [✓  ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2124,14 +2189,14 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
+- [✓  ] สร้าง GitHub repository และ clone ลงเครื่อง
+- [✓ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [ ✓ ] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [ ✓ ] สร้าง Dockerfile ที่ optimize แล้ว
+- [ ✓ ] สร้าง docker-compose.yml ที่แยก services
+- [ ✓ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [ ✓ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [ ✓ ] Deploy ไปยัง Render สำเร็จ
 - [ ] Deploy ไปยัง Railway สำเร็จ
 - [ ] ทดสอบ API endpoints บน production
 - [ ] Health checks ทำงานถูกต้อง
@@ -2142,15 +2207,24 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+หลักการของ Docker คือแยกส่วน (Isolation) แต่ละ container ควรทำหน้าที่เฉพาะของมัน
    - Multi-stage build มีประโยชน์อย่างไร?
+คือการแยกขั้นตอน build กับ runtime ออกจากกัน เช่น
+Stage แรก (builder) → ติดตั้ง dependencies, compile, build ไฟล์
+Stage สอง (runtime) → ใช้เฉพาะผลลัพธ์ที่ build เสร็จแล้ว
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+ช่วยดูว่ามีโค้ดส่วนไหนที่ยังไม่ได้ test
+ลดโอกาส bug ในโค้ดที่ไม่ได้ทดสอบ
+เป็นตัวชี้วัดคุณภาพของ test (ไม่ใช่ 100% แต่ควรมีระดับที่เหมาะสม เช่น 80%)
 
 3. **Deployment**:
-   - Health check endpoint มีความสำคัญอย่างไร?
+   - Health check endpoint มีความสำคัญอย่างไร? 
+   Health check คือ endpoint ที่ใช้เช็กว่า service ยังทำงานปกติไหม (เช่น /health → return 200 OK)
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
-
+Render → เหมาะกับการ deploy โปรเจ็กต์จริงที่ต้องการเสถียร
+Railway → เหมาะกับทดลอง / dev / project prototype
 
 ---
 
