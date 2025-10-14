@@ -1383,12 +1383,26 @@ start htmlcov/index.html  # Windows
 ```plaintext
 # แนบรูปผลการทดลองที่นี่
 
-``` 
+```
+<img width="1007" height="550" alt="image" src="https://github.com/user-attachments/assets/ce275aee-e7d0-4e00-9ceb-24bae312322d" />
+
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
-
+สร้าง Todo ใหม่ ฟังก์ชันใน app/routes.py
+คำอธิบาย: ทดสอบว่าเมื่อส่งข้อมูล title และ description ไปยัง /api/todos
+API จะสร้าง todo สำเร็จ (สถานะ 201) และคืนค่ารายการที่สร้างกลับมา
+ดึง Todo รายการเดียว
+คำอธิบาย:
+เพิ่ม Todo เข้าฐานข้อมูลก่อน
+ทดสอบว่า GET /api/todos/<id> คืนข้อมูล Todo ถูกต้อง
+ตรวจสอบว่าค่า title ที่ได้ตรงกับที่เพิ่มไว้
+ลบ Todoคำอธิบาย:
+สร้าง Todo แล้วลบทิ้ง
+ตรวจสอบว่า response เป็น 200 พร้อมข้อความว่า "ลบสำเร็จ"
+ทดสอบต่อว่า GET ด้วย ID เดิมแล้วเจอ 404 (คือถูกลบแล้วจริง)
 
 ```
 
@@ -1735,6 +1749,7 @@ https://flask-todo-app.onrender.com
 ``` 
 
 ---
+<img width="1919" height="1047" alt="image" src="https://github.com/user-attachments/assets/47bb40ad-7eb8-4efa-8e75-4c48f8a11075" />
 
 
 
@@ -1897,13 +1912,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
-- [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
-- [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [✅] Render Database สร้างเสร็จและสถานะ "Available"
+- [✅] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [✅] Railway Database และ Web Service ทำงานปกติ
+- [✅] สร้าง GitHub Secrets ครบ 5 ตัว
+- [✅] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
+- [✅] URL ไม่มี `/` ท้าย
+- [✅] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2124,18 +2139,18 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [✅ ] สร้าง GitHub repository และ clone ลงเครื่อง
+- [✅ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [✅ ] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [✅ ] สร้าง Dockerfile ที่ optimize แล้ว
+- [✅ ] สร้าง docker-compose.yml ที่แยก services
+- [✅ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [✅ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [✅ ] Deploy ไปยัง Render สำเร็จ
+- [✅ ] Deploy ไปยัง Railway สำเร็จ
+- [✅ ] ทดสอบ API endpoints บน production
+- [✅ ] Health checks ทำงานถูกต้อง
+- [✅ ] Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
@@ -2143,14 +2158,32 @@ docker-compose up -d
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
    - Multi-stage build มีประโยชน์อย่างไร?
+ทำไมต้องแยก Database และ Application เป็นคนละ Containers?
+Separation of Concerns: แต่ละคอนเทนเนอร์มีหน้าที่เฉพาะ เช่น application คอนเทนเนอร์รันโค้ด, database คอนเทนเนอร์เก็บข้อมูล → ช่วยให้ระบบจัดการง่ายขึ้น
+สเกลแยกกันได้: สามารถเพิ่มจำนวน app containers ได้โดยไม่ต้องเพิ่ม database
+Maintenance ง่าย: เปลี่ยนหรืออัปเกรด database ได้โดยไม่กระทบกับ application
+Isolation: ลดความเสี่ยงเมื่อ service ใด service หนึ่งล่ม
+Multi-stage build มีประโยชน์อย่างไร?
+ลดขนาด image: ขั้นตอนการ build เช่น npm install, build, หรือ compile ถูกทำใน stage แรก แล้วคัดลอกเฉพาะผลลัพธ์ไปยัง production stage ทำให้ image สุดท้ายมีแต่ของจำเป็น
+เพิ่มความปลอดภัย: ข้อมูลการ build เช่น SSH key หรือ dev dependencies ไม่หลุดไปใน production image
+แยก responsibilities: Build stage ใช้เครื่องมือที่หนักได้ เช่น node, go compiler, etc. แต่ final image ใช้ base ที่เบา เช่น alpine
+Reusability: ใช้ database เดียวกันกับหลาย application ได้
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
-
+การวัด Code Coverage สำคัญอย่างไร?
+วัดความครอบคลุมของการทดสอบ: ช่วยให้รู้ว่า test cases ครอบคลุม code มากแค่ไหน (function, line, branch)
+ช่วยหาช่องโหว่: ชี้ให้เห็นส่วนของ code ที่ยังไม่ถูกทดสอบ → ลดความเสี่ยงของ bug ที่ซ่อนอยู่
+ปรับปรุงคุณภาพ software: เมื่อ coverage สูงขึ้น พร้อมกับ test ที่ดี → เพิ่มความมั่นใจในระบบ
+ใช้เป็นเกณฑ์คุณภาพ: หลายทีมใช้ coverage เป็น part ของ CI/CD pipeline เช่น ต้องมี >80% ก่อน merge
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
-
+Health Check Endpoint สำคัญอย่างไร?
+ตรวจสอบสถานะของระบบ: บอกว่าแอปพร้อมใช้งานหรือไม่ (เช่น /health, /status)
+ใช้กับ Load balancer / Orchestrator: เช่น Render, Docker, Kubernetes ใช้ health check เพื่อตัด instance ที่ล่มออก
+ช่วย debug: หากระบบไม่ทำงาน สามารถดูว่า health check response บอกอะไรผิดปกติ
+Automation-friendly: ใช้ใน CI/CD หรือ monitoring tool เพื่อตรวจสอบความพร้อมของ service อัตโนมัติ
 
 ---
 
