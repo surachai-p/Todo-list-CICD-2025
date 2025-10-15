@@ -1380,18 +1380,131 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
 # แนบรูปผลการทดลองที่นี่
+<img width="1366" height="407" alt="image" src="https://github.com/user-attachments/assets/6750be90-1390-4136-97f6-1ce5029a133b" />
+<img width="1366" height="602" alt="image" src="https://github.com/user-attachments/assets/03dd7b28-3329-4096-84ff-937fd8b5a7ff" />
+<img width="1366" height="550" alt="image" src="https://github.com/user-attachments/assets/d27f28c0-51a6-44c9-8a12-0757d115938f" />
 
-``` 
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
-```plaintext
 # ตอบคำถามที่นี่
-
-
 ```
+คู่ที่ 1 : health_check()
+โค้ดการทำงาน (ใน api.route('/health'))
+@api.route('/health', methods=['GET'])
+def health_check():
+    try:
+        db.session.execute(db.text('SELECT 1'))
+        return jsonify({
+            'status': 'healthy',
+            'database': 'connected'
+        }), 200
+    except Exception:
+        return jsonify({
+            'status': 'unhealthy',
+            'database': 'disconnected',
+            'error': 'Database connection failed'
+        }), 503
+        
+โค้ดการทดสอบที่เกี่ยวข้อง
+class TestHealthCheck:
+    def test_health_endpoint_success(self, client):
+        response = client.get('/api/health')
+        assert response.status_code == 200
+        data = response.get_json()
+        assert data['status'] == 'healthy'
+        assert data['database'] == 'connected'
+    
+    @patch('app.routes.db.session.execute')
+    def test_health_endpoint_database_error(self, mock_execute, client):
+        mock_execute.side_effect = Exception('Database connection failed')
+        response = client.get('/api/health')
+        assert response.status_code == 503
+        data = response.get_json()
+        assert data['status'] == 'unhealthy'
+อธิบาย ฟังก์ชัน health_check() ใช้ตรวจสอบว่าฐานข้อมูลเชื่อมต่อได้ไหม ถ้าติดต่อได้ → คืนค่า 200 และสถานะ "healthy" ถ้าเชื่อมต่อไม่ได้ → คืนค่า 503 และ "unhealthy"
 
+คู่ที่ 2 : create_todo()
+โค้ดการทำงาน
+@api.route('/todos', methods=['POST'])
+def create_todo():
+    data = request.get_json()
+    if not data or not data.get('title'):
+        return jsonify({'success': False, 'error': 'Title is required'}), 400
+
+    try:
+        todo = Todo(title=data['title'], description=data.get('description', ''))
+        db.session.add(todo)
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'data': todo.to_dict(),
+            'message': 'Todo created successfully'
+        }), 201
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': 'Failed to create todo'}), 500
+
+โค้ดการทดสอบที่เกี่ยวข้อง
+def test_create_todo(self, client):
+    todo_data = {'title': 'Test Todo', 'description': 'This is a test todo'}
+    response = client.post('/api/todos', json=todo_data)
+    assert response.status_code == 201
+    data = response.get_json()
+    assert data['success'] is True
+    assert data['data']['title'] == 'Test Todo'
+
+def test_create_todo_without_title(self, client):
+    response = client.post('/api/todos', json={})
+    assert response.status_code == 400
+    data = response.get_json()
+    assert data['success'] is False
+
+อธิบาย ฟังก์ชัน create_todo() สร้างรายการงานใหม่ในฐานข้อมูล ตรวจสอบว่ามี title หรือไม่ ถ้าไม่มี → 400 (Bad Request) ถ้าผ่าน → สร้าง Todo แล้ว commit ข้อมูล
+
+คู่ที่ 3 : update_todo(todo_id)
+โค้ดการทำงาน
+@api.route('/todos/<int:todo_id>', methods=['PUT'])
+def update_todo(todo_id):
+    todo = Todo.query.get(todo_id)
+    if not todo:
+        return jsonify({'success': False, 'error': 'Todo not found'}), 404
+
+    data = request.get_json()
+    try:
+        if 'title' in data:
+            todo.title = data['title']
+        if 'description' in data:
+            todo.description = data['description']
+        if 'completed' in data:
+            todo.completed = data['completed']
+
+        db.session.commit()
+        return jsonify({'success': True, 'data': todo.to_dict(),
+                        'message': 'Todo updated successfully'}), 200
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': 'Failed to update todo'}), 500
+
+โค้ดการทดสอบที่เกี่ยวข้อง
+def test_update_todo(self, client, app):
+    with app.app_context():
+        todo = Todo(title='Original Title')
+        db.session.add(todo)
+        db.session.commit()
+        todo_id = todo.id
+
+    update_data = {'title': 'Updated Title', 'completed': True}
+    response = client.put(f'/api/todos/{todo_id}', json=update_data)
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data['success'] is True
+    assert data['data']['title'] == 'Updated Title'
+    assert data['data']['completed'] is True
+
+อธิบาย ฟังก์ชัน update_todo() ใช้แก้ไขข้อมูล Todo ตาม ID ถ้าไม่พบ ID → คืนค่า 404 ถ้าแก้ไขสำเร็จ → คืนค่า 200 และข้อมูลใหม่
+```
 
 ### ขั้นตอนที่ 5.4: Cleanup  (ไม่ต้องทดลอง สามารถข้ามได้)
 
@@ -2124,18 +2237,18 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [‭✓ ] สร้าง GitHub repository และ clone ลงเครื่อง
+- [ ‭✓] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [ ‭✓] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [ ‭✓] สร้าง Dockerfile ที่ optimize แล้ว
+- [‭✓ ] สร้าง docker-compose.yml ที่แยก services
+- [‭✓ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [ ‭✓] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [ ✖] Deploy ไปยัง Render สำเร็จ
+- [ ✖] Deploy ไปยัง Railway สำเร็จ
+- [ ✖] ทดสอบ API endpoints บน production
+- [ ✖] Health checks ทำงานถูกต้อง
+- [ ✖] Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
@@ -2143,13 +2256,33 @@ docker-compose up -d
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
    - Multi-stage build มีประโยชน์อย่างไร?
+```
+ทำไมต้องแยก Database และ Application ออกเป็นคนละ Container
+เพื่อ แยกความรับผิดชอบ (Separation of Concerns) — แต่ละ container ทำหน้าที่เฉพาะ เช่น app รันโค้ด, database เก็บข้อมูล
+
+ประโยชน์ของ Multi-stage build
+ลดขนาด image เพราะเอาเฉพาะสิ่งจำเป็นตอนรันจริง (ไม่รวมเครื่องมือ build)
+เพิ่มความปลอดภัย เพราะไม่มีไฟล์หรือ dependencies ที่ไม่จำเป็น
+```
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+```
+ความสำคัญของ Code Coverage
+บอกได้ว่ามีสัดส่วนของโค้ดที่ถูกทดสอบแล้วเท่าไหร่
+ช่วยค้นหาส่วนของโค้ดที่ยังไม่ได้เขียน test
+```
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+```
+ความสำคัญของ Health Check Endpoint
+ใช้ตรวจสอบว่าแอปยังทำงานอยู่หรือไม่ (เช่น /health หรือ /status)
+ระบบ orchestration เช่น Docker Compose, Kubernetes, หรือ Render จะใช้ตรวจวัดเพื่อ restart container อัตโนมัติถ้าพบว่าไม่ตอบสนอง
+Render แอป production ที่ต้องการเสถียร
+Railway การพัฒนาและทดลองโปรเจ็กต์
+```
 
 
 ---
