@@ -1392,20 +1392,43 @@ start htmlcov/index.html  # Windows
 # ตอบคำถามที่นี
 
 ฟังชั่นที่ 1
-def test_update_todo_description(self, client, app):
-        """Test updating todo description"""
-        with app.app_context():
-            todo = Todo(title='Test', description='Old Description')
-            db.session.add(todo)
-            db.session.commit()
+def test_update_todo_description(self, client, app):  |
+        """Test updating todo description"""          | เป็น เมธอดของคลาสทดสอบ (test class)
+        with app.app_context():                        เปิด application context เพื่อให้เข้าถึง db และ model ได้โดยตรงในโหมดทดสอบ
+            todo = Todo(title='Test', description='Old Description') สร้าง object Todo ใหม่ (title: “Test”, description: “Old Description”)
+            db.session.add(todo)                        เพิ่มเข้า session และ commit ลงฐานข้อมูลจำลอง
+            db.session.commit()                         เพิ่มเข้า session และ commit ลงฐานข้อมูลจำลอง
             todo_id = todo.id
         
-        update_data = {'description': 'New Description'}
-        response = client.put(f'/api/todos/{todo_id}', json=update_data)
-        assert response.status_code == 200
-        data = response.get_json()
+        update_data = {'description': 'New Description'} สร้าง JSON payload ที่ต้องการส่งไปยัง API เพื่ออัปเดตฟิลด์ description
+        response = client.put(f'/api/todos/{todo_id}', json=update_data) จำลองการเรียก API PUT /api/todos/<id> พร้อมข้อมูล JSON
+        assert response.status_code == 200 ตรวจสอบว่า server ตอบกลับด้วย HTTP 200 (หมายถึงสำเร็จ)
+        data = response.get_json() แปลง response เป็น JSON
         assert data['data']['description'] == 'New Description'
-ตอบ
+
+ตอบ เป็น unit test สำหรับตรวจสอบว่าระบบ API /api/todos/<id> สามารถ “อัปเดตคำอธิบาย (description)” ของ todo ได้ถูกต้องหรือไม่
+โดยใช้ pytest + Flask test client
+
+ฟังชั่นที่ 2
+class TestConfigSelector:
+    """Test configuration selector"""
+    
+    def test_config_contains_all_environments(self):
+        """Test config dict has all environment configurations"""
+        assert 'development' in config
+        assert 'testing' in config
+        assert 'production' in config
+        assert 'default' in config
+
+ตอบ เป็น unit test ที่ตรวจสอบว่า dictionary config
+
+ฟังชั่นที่ 3    
+    def test_default_is_development(self):
+        """Test default configuration is development"""
+        assert config['default'] == DevelopmentConfig
+
+ตอบ ตรวจสอบว่าค่าของ key 'default' ใน dictionary config
+ถูกตั้งให้เป็นคลาส DevelopmentConfig หรือไม่
 
 
 ```
