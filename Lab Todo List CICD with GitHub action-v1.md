@@ -1380,15 +1380,112 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
-# แนบรูปผลการทดลองที่นี่
+``
+<img width="601" height="244" alt="image" src="https://github.com/user-attachments/assets/fc0c3226-e022-41ea-97c5-a025a4535f7a" />
+<img width="647" height="368" alt="image" src="https://github.com/user-attachments/assets/e2a0f487-cebb-4339-afb4-0ac1657e8b0b" />
 
-``` 
+``
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
+กรณีที่ 1: การทดสอบ Root Endpoint (/)
+เป็นกรณีพื้นฐานที่สุด คือการทดสอบว่าเมื่อมีการเรียก API ที่ Endpoint หลัก (/) จะได้รับข้อมูลพื้นฐานของ API กลับไปถูกต้องหรือไม่
 
+Code การทำงาน (จาก app/__init__.py)
+# ... existing code ...
+    # Root endpoint
+    @app.route('/')
+    def index():
+        """Provide basic API information."""
+        return jsonify({
+            'message': 'Flask Todo API',
+            'version': '1.0.0',
+            'endpoints': {
+                'health': '/api/health',
+                'todos': '/api/todos'
+            }
+        })
+# ... existing code ...
+Code ส่วนทดสอบ (จาก test_flask_api.py)
+# ... existing code ...
+class TestAppFactory:
+# ... existing code ...
+    def test_root_endpoint(self, client):
+        """Test that the root endpoint returns API info."""
+        response = client.get('/')
+        assert response.status_code == 200
+        data = response.get_json()
+        assert 'message' in data
+        assert 'version' in data
+        assert 'endpoints' in data
+# ... existing code ...
+
+กรณีที่ 2: การทดสอบ 404 Not Found Error Handler
+เป็นการทดสอบว่าเมื่อมีการเรียก Endpoint ที่ไม่มีอยู่จริง แอปพลิเคชันสามารถจัดการข้อผิดพลาด (Error) และส่ง Response กลับไปในรูปแบบที่เรากำหนดไว้ได้ถูกต้อง
+
+Code การทำงาน (จาก app/__init__.py)
+# ... existing code ...
+    # === Register Error Handlers ===
+    
+    @app.errorhandler(404)
+    def not_found(error):
+        """Handle 404 Not Found errors."""
+        return jsonify({
+            'success': False,
+            'error': 'Resource not found'
+        }), 404
+# ... existing code ...
+Code ส่วนทดสอบ (จาก test_flask_api.py)
+# ... existing code ...
+class TestAppFactory:
+# ... existing code ...
+    def test_404_error_handler(self, client):
+        """Test the 404 error handler for nonexistent routes."""
+        response = client.get('/nonexistent-endpoint')
+        assert response.status_code == 404
+        data = response.get_json()
+        assert data['success'] is False
+        assert 'error' in data
+# ... existing code ...
+
+กรณีที่ 3: การทดสอบ Exception Handler ทั่วไป (500 Internal Server Error)
+เป็นการทดสอบกรณีที่ร้ายแรงที่สุด คือเมื่อเกิดข้อผิดพลาดที่ไม่คาดคิดขึ้นในแอปพลิเคชัน (Unhandled Exception) เราต้องการให้แน่ใจว่าระบบจะยังคงตอบสนองด้วยรูปแบบ JSON ที่กำหนดไว้ ไม่ใช่แสดงข้อผิดพลาดของ Python ออกไปตรงๆ
+Code การทำงาน (จาก app/__init__.py)
+# ... existing code ...
+    @app.errorhandler(Exception)
+    def handle_exception(error):
+        """Handle all other unhandled exceptions."""
+        # For other exceptions, it's also good practice to rollback.
+        db.session.rollback()
+        return jsonify({
+            'success': False,
+            'error': 'Internal Server Error'
+        }), 500
+# ... existing code ...
+
+Code ส่วนทดสอบ (จาก test_flask_api.py)
+# ... existing code ...
+class TestAppFactory:
+# ... existing code ...
+    def test_exception_handler(self, app):
+        """Test the generic exception handler for unhandled errors."""
+        # Temporarily disable TESTING mode to allow the production error handler to run.
+        app.config['TESTING'] = False
+        
+        @app.route('/test-error')
+        def trigger_error():
+            raise Exception('This is a test error')
+        
+        with app.test_client() as test_client:
+            response = test_client.get('/test-error')
+            assert response.status_code == 500
+            data = response.get_json()
+            assert 'Internal Server Error' in data['error']
+        
+        # Re-enable TESTING mode.
+        app.config['TESTING'] = True
+# ... existing code ...
 
 ```
 
@@ -2124,13 +2221,13 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [✔] สร้าง GitHub repository และ clone ลงเครื่อง
+- [✔] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [✔] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [✔] สร้าง Dockerfile ที่ optimize แล้ว
+- [✔] สร้าง docker-compose.yml ที่แยก services
+- [✔] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [✔] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
 - [ ] Deploy ไปยัง Render สำเร็จ
 - [ ] Deploy ไปยัง Railway สำเร็จ
 - [ ] ทดสอบ API endpoints บน production
@@ -2142,14 +2239,20 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+      แยก Database กับ App เพราะจะได้จัดการง่าย ปลอดภัย แก้หรืออัปเดตแยกกันได้ ไม่พังทั้งระบบ
    - Multi-stage build มีประโยชน์อย่างไร?
+      Multi-stage build ช่วยให้ Image เล็กลง เร็วขึ้น และปลอดภัย เพราะเก็บแค่ของที่ต้องใช้จริงตอนรัน
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+      Code coverage คือดูว่าทดสอบครอบคลุมโค้ดแค่ไหน ช่วยรู้ว่ามีส่วนไหนยังไม่ถูกเทสต์ จะได้ลดบั๊กในอนาคต
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+      Health check เอาไว้เช็กว่าแอปยังทำงานปกติไหม ถ้าพังจะได้รีสตาร์ตหรือโยกไปตัวสำรองทันที
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+      Render เหมาะกับโปรเจกต์จริงจัง ใช้งาน production ได้
+      Railway เหมาะกับโปรเจกต์ทดลองหรือของนักเรียน ใช้ง่ายและฟรีมากกว่า
 
 
 ---
