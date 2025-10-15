@@ -2237,18 +2237,18 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [‭✓ ] สร้าง GitHub repository และ clone ลงเครื่อง
+- [ ‭✓] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [ ‭✓] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [ ‭✓] สร้าง Dockerfile ที่ optimize แล้ว
+- [‭✓ ] สร้าง docker-compose.yml ที่แยก services
+- [‭✓ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [ ‭✓] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [ ✖] Deploy ไปยัง Render สำเร็จ
+- [ ✖] Deploy ไปยัง Railway สำเร็จ
+- [ ✖] ทดสอบ API endpoints บน production
+- [ ✖] Health checks ทำงานถูกต้อง
+- [ ✖] Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
@@ -2256,13 +2256,33 @@ docker-compose up -d
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
    - Multi-stage build มีประโยชน์อย่างไร?
+```
+ทำไมต้องแยก Database และ Application ออกเป็นคนละ Container
+เพื่อ แยกความรับผิดชอบ (Separation of Concerns) — แต่ละ container ทำหน้าที่เฉพาะ เช่น app รันโค้ด, database เก็บข้อมูล
+
+ประโยชน์ของ Multi-stage build
+ลดขนาด image เพราะเอาเฉพาะสิ่งจำเป็นตอนรันจริง (ไม่รวมเครื่องมือ build)
+เพิ่มความปลอดภัย เพราะไม่มีไฟล์หรือ dependencies ที่ไม่จำเป็น
+```
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+```
+ความสำคัญของ Code Coverage
+บอกได้ว่ามีสัดส่วนของโค้ดที่ถูกทดสอบแล้วเท่าไหร่
+ช่วยค้นหาส่วนของโค้ดที่ยังไม่ได้เขียน test
+```
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+```
+ความสำคัญของ Health Check Endpoint
+ใช้ตรวจสอบว่าแอปยังทำงานอยู่หรือไม่ (เช่น /health หรือ /status)
+ระบบ orchestration เช่น Docker Compose, Kubernetes, หรือ Render จะใช้ตรวจวัดเพื่อ restart container อัตโนมัติถ้าพบว่าไม่ตอบสนอง
+Render แอป production ที่ต้องการเสถียร
+Railway การพัฒนาและทดลองโปรเจ็กต์
+```
 
 
 ---
