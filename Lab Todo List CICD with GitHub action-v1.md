@@ -1,4 +1,3 @@
-# Lab 6: CI/CD with GitHub Actions - Todo List Application
 
 ## วัตถุประสงค์การทดลอง
 1. อธิบายหลักการและกระบวนการ CI/CD (Continuous Integration/Continuous Deployment)
@@ -1380,15 +1379,20 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
+<img width="957" height="454" alt="image" src="https://github.com/user-attachments/assets/bf2e6ea2-b3b4-4e06-8ba5-66cad2fc5e9f" />
 ```plaintext
 # แนบรูปผลการทดลองที่นี่
+
 
 ``` 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
-
+Code ส่วนของการทดสอบ กับ Code การทำงาน 
+1. / (Root endpoint) = test_root_endpoint กับ index()  ตรวจสอบว่า root endpoint ส่งข้อมูล JSON ที่มี message, version, endpoints และ status 200
+2./api/health = test_health_endpoint_success กับ health_check() ตรวจสอบกรณี database เชื่อมต่อสำเร็จ ส่ง status 200 และ JSON 'healthy'
+3./api/todos (POST) = test_create_todo_with_title_only กับ create_todo() สร้าง Todo โดยส่ง title อย่างเดียว ตรวจสอบ description เป็น default ''
 
 ```
 
@@ -1731,8 +1735,10 @@ https://flask-todo-app.onrender.com
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
 ```bash
+
 # บันทึกรูปผลการทำงานที่นี่
 ``` 
+<img width="1627" height="410" alt="image" src="https://github.com/user-attachments/assets/0d19b4d1-10d7-4c58-9e71-25be0d935490" />
 
 ---
 
@@ -1897,13 +1903,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
+- ✅ Render Database สร้างเสร็จและสถานะ "Available"
+- ✅ Render Web Service deploy สำเร็จและสถานะ "Live"
 - [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
+- ✅ สร้าง GitHub Secrets ครบ 5 ตัว
 - [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- ✅ URL ไม่มี `/` ท้าย
+- ✅ DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2124,32 +2130,38 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
+- ✅ สร้าง GitHub repository และ clone ลงเครื่อง
+- ✅ สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- ✅ เขียน tests ที่ครอบคลุม code coverage > 80%
+- ✅ สร้าง Dockerfile ที่ optimize แล้ว
+- ✅ สร้าง docker-compose.yml ที่แยก services
+- ✅ รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- ✅ สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- ✅ Deploy ไปยัง Render สำเร็จ
 - [ ] Deploy ไปยัง Railway สำเร็จ
 - [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- ✅ Health checks ทำงานถูกต้อง
+- ✅ Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+     เพื่อแยกหน้าที่ (Separation of Concerns) ให้แต่ละส่วนทำงานอิสระต่อกัน ช่วยให้ระบบยืดหยุ่น ปลอดภัย ดูแลและปรับปรุงง่าย รวมถึงสามารถ scale หรืออัปเดตแยกส่วนได้โดยไม่กระทบกัน
    - Multi-stage build มีประโยชน์อย่างไร?
+     ช่วยลดขนาดของ Docker image, เพิ่มความปลอดภัย, ลด dependency ที่ไม่จำเป็น และทำให้ build เร็วขึ้นโดยใช้หลายขั้นตอนแยกกัน (build → copy → run)
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+     ช่วยตรวจสอบว่าการทดสอบครอบคลุมโค้ดมากน้อยเพียงใด เป็นตัวชี้วัดคุณภาพของ test case ป้องกัน regression bug และเพิ่มความมั่นใจในการ deploy โค้ดเข้าสู่ production
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+     ใช้ตรวจสอบว่าสถานะของแอปยังทำงานปกติหรือไม่ ช่วยให้ระบบอัตโนมัติ เช่น load balancer หรือ orchestrator สามารถ restart หรือหยุด instance ที่ไม่พร้อมได้
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+     Render: เหมาะกับ production ใช้งานจริง เสถียร ปรับแต่งได้มาก
+     Railway: เหมาะกับการทดลองหรือโปรเจกต์เล็ก ใช้งานง่าย ตั้งค่าอัตโนมัติ แต่มีข้อจำกัดด้านเวลาและทรัพยากรใน free plan
 
 
 ---
