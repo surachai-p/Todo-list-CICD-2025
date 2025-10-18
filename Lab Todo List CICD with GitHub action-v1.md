@@ -1380,15 +1380,22 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
-# แนบรูปผลการทดลองที่นี่
 
-``` 
+# แนบรูปผลการทดลองที่นี่
+<img width="1302" height="586" alt="image" src="https://github.com/user-attachments/assets/f56e3404-e53c-4597-95c3-ecb22dbcd40d" />
+
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
 # ตอบคำถามที่นี่
 
+
+ส่วนของโค้ดจริง (Production Code) คือไฟล์ใน app/  ที่เป็น logic หลักของระบบ
+
+ส่วนของการทดสอบ (Test Code) คือไฟล์ใน tests/ เช่น test_app.py ที่จำลองการเรียก API เพื่อตรวจสอบว่าผลลัพธ์ถูกต้องตามที่ออกแบบ
+
+ความสัมพันธ์ระหว่างช่วยให้มั่นใจว่าทุก endpoint และฟังก์ชันหลักของแอปทำงานได้ถูกต้อง ครอบคลุม (ทั้งปกติและกรณี error) เพื่อให้ได้ code coverage ≥ 90%
 
 ```
 
@@ -2125,11 +2132,11 @@ docker-compose up -d
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
 - [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [ /] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [ /] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [ /] สร้าง Dockerfile ที่ optimize แล้ว
+- [/ ] สร้าง docker-compose.yml ที่แยก services
+- [/ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
 - [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
 - [ ] Deploy ไปยัง Render สำเร็จ
 - [ ] Deploy ไปยัง Railway สำเร็จ
@@ -2142,14 +2149,41 @@ docker-compose up -d
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+  
+
+ตอบ แยก Database กับ Application เพราะทำให้ระบบแยกกันอิสระ แก้ง่าย ปลอดภัย และขยายระบบได้
+
+
    - Multi-stage build มีประโยชน์อย่างไร?
+
+
+ตอบ Multi-stage Build ช่วยลดขนาด image, ทำให้ deploy เร็ว และปลอดภัยขึ้น
+
+
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
 
+
+
+Code Coverage บอกว่า test ครอบคลุมโค้ดแค่ไหน ช่วยป้องกันบั๊กและเพิ่มความมั่นใจในการ deploy
+
+
+
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+  
+Health Check Endpoint ใช้ตรวจว่าเว็บยังทำงานปกติหรือไม่ เช่น /api/health
+
+
+
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+
+
+
+Render: เสถียรกว่า เหมาะกับเว็บจริง (production)
+
+Railway: ใช้ง่าย เหมาะกับการทดสอบหรือโปรเจกต์เรียน
 
 
 ---
