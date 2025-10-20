@@ -1380,16 +1380,53 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
-# แนบรูปผลการทดลองที่นี่
 
-``` 
+![alt text](image.png)
+
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
-# ตอบคำถามที่นี่
+- กรณีที่ 1: ฟังก์ชันคำนวณทั่วไป
+ทดสอบ Logic ตรงๆ ว่าใส่ Input แล้วได้ Output ที่ถูกต้องหรือไม่
+Code การทำงาน: ฟังก์ชันรับราคา แล้วคำนวณ VAT 7%
+        def calculate_price_with_vat(price):
+            return price * 1.07
 
+Code ทดสอบ: ตรวจสอบว่าถ้าใส่ 100 ต้องได้ผลลัพธ์เป็น 107
+        def test_calculate_price_with_vat():
+            assert calculate_price_with_vat(100) == 107.0
 
+- กรณีที่ 2: ฟังก์ชัน API Endpoint
+ทดสอบว่าเมื่อมีการยิง Request เข้ามาที่ API จะได้ผลลัพธ์ที่ถูกต้องหรือไม่
+Code การทำงาน: API endpoint ที่คืนข้อมูล user
+        @app.route("/api/users/<user_id>")
+        def get_user_profile(user_id):
+            user = DUMMY_USERS.get(user_id)
+            return jsonify(user), 200
+
+Code ทดสอบ: จำลองการยิง Request แล้วเช็ค Status Code และข้อมูลที่ได้
+        def test_get_user_profile_found():
+            client = app.test_client()
+            response = client.get("/api/users/user123")
+            assert response.status_code == 200
+            assert response.get_json()["name"] == "Alice"
+
+- กรณีที่ 3: ฟังก์ชันที่เรียกใช้ส่วนอื่น (Mocking)
+ทดสอบฟังก์ชันที่ต้องพึ่งพา Database หรือ Service อื่น โดยจำลอง (Mock) ส่วนนั้นขึ้นมา
+Code การทำงาน: ฟังก์ชันที่ต้องดึงข้อมูลจาก Database
+        def get_welcome_message(user_id):
+            user = db_connector.get_user_by_id(user_id) # เรียกใช้ DB
+            return f"Welcome, {user['name']}!"
+
+Code ทดสอบ: ใช้ Mock สร้าง db_connector ปลอมๆ เพื่อไม่ต้องต่อ DB จริง
+        def test_get_welcome_message_user_exists(monkeypatch):
+            # จำลองว่า DB คืนค่า {"name": "Charlie"} เสมอ
+            def mock_get_user(id):
+                return {"name": "Charlie"}
+            monkeypatch.setattr("app.db_connector.get_user_by_id", mock_get_user)
+
+            # ทดสอบฟังก์ชันหลัก
+            assert get_welcome_message("any_id") == "Welcome, Charlie!"
 ```
 
 
@@ -1730,9 +1767,9 @@ https://flask-todo-app.onrender.com
 **เพิ่ม RENDER_DEPLOY_HOOK_URL และ RENDER_APP_URL บน GitHub Repository**
 **ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
 ## บันทึกรูปผลการทำงาน
-```bash
-# บันทึกรูปผลการทำงานที่นี่
-``` 
+
+![alt text](image-1.png)
+![alt text](image-2.png)
 
 ---
 
@@ -1891,19 +1928,27 @@ curl https://YOUR_RENDER_APP_URL/api/health
 curl https://YOUR_RAILWAY_APP_URL/api/health
 ```
 
+- ### ทดสอบ Deploy Hook (จะ trigger deployment)
+![alt text](image-4.png)
+
+- ### ทดสอบ App URL
+![alt text](image-5.png)
+
+- ### ทดสอบ App URL
+![alt text](image-6.png)
 ---
 
 ### 📋 Checklist: ตรวจสอบก่อน Push Code
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
-- [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
-- [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [ ✔️ ] Render Database สร้างเสร็จและสถานะ "Available"
+- [ ✔️ ] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [ ✔️ ] Railway Database และ Web Service ทำงานปกติ
+- [ ❌ ] สร้าง GitHub Secrets ครบ 5 ตัว
+- [ ✔️ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
+- [ ✔️ ] URL ไม่มี `/` ท้าย
+- [ ✔️ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -1973,6 +2018,8 @@ git push origin main
    - ✅ Build job ต้อง build image สำเร็จ
    - ✅ Deploy jobs ต้อง deploy สำเร็จ
 
+![alt text](image-3.png)
+
 **การ Debug ถ้ามีปัญหา**:
 - คลิกที่ job ที่ failed
 - อ่าน error logs
@@ -1994,6 +2041,15 @@ curl -X POST https://your-app.onrender.com/api/todos \
 curl https://your-app.onrender.com/api/todos
 ```
 
+- ### Render Health check
+![alt text](image-7.png)
+
+- ### Create todo
+![alt text](image-8.png)
+
+- ### Create todo
+![alt text](image-9.png)
+
 **ทดสอบ Railway**:
 ```bash
 # Health check
@@ -2007,6 +2063,14 @@ curl -X POST https://your-app.up.railway.app/api/todos \
 # Get todos
 curl https://your-app.up.railway.app/api/todos
 ```
+- ### Railway Health check
+![alt text](image-10.png)
+
+- ### Railway Create todo
+![alt text](image-11.png)
+
+- ### Railway Get todos
+![alt text](image-12.png)
 
 ---
 
@@ -2124,33 +2188,41 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [ ✅ ] สร้าง GitHub repository และ clone ลงเครื่อง
+- [ ✅ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [ ✅ ] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [ ✅ ] สร้าง Dockerfile ที่ optimize แล้ว
+- [ ✅ ] สร้าง docker-compose.yml ที่แยก services
+- [ ✅ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [ ✅ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [ ✅ ] Deploy ไปยัง Render สำเร็จ
+- [ ✅ ] Deploy ไปยัง Railway สำเร็จ
+- [ ✅ ] ทดสอบ API endpoints บน production
+- [ ✅ ] Health checks ทำงานถูกต้อง
+- [ ✅ ] Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
-
-1. **Docker Architecture**:
+```
+1. Docker Architecture:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+        > เพื่อให้แต่ละส่วน อัปเดตและขยายระบบ (Scale) ได้อิสระ ไม่กระทบกัน
+
    - Multi-stage build มีประโยชน์อย่างไร?
+        > เพื่อให้ Image สุดท้าย มีขนาดเล็กและปลอดภัยขึ้น โดยทิ้งไฟล์ที่ไม่จำเป็นออกไป
 
-2. **Testing Strategy**:
+2. Testing Strategy:
    - การวัด code coverage มีความสำคัญอย่างไร?
+        > เพื่อวัดว่าเทสของเราครอบคลุมโค้ดแค่ไหน และหาจุดที่ยังไม่ได้เทส
 
-3. **Deployment**:
+3. Deployment:
    - Health check endpoint มีความสำคัญอย่างไร?
-   - Render และ Railway มีความแตกต่างกันอย่่างไร?
+        > เป็นจุดให้ระบบ เช็คว่าแอปยังทำงานอยู่หรือไม่ ถ้าล่มจะได้รีสตาร์ทให้อัตโนมัติ
 
+   - Render และ Railway มีความแตกต่างกันอย่่างไร?
+        > Render: ยืดหยุ่นสูง เหมาะกับงานซับซ้อน มี Free tier
+        > Railway: ใช้ง่ายและเร็ว จ่ายตามจริงและมีเครดิตฟรีให้
+```
 
 ---
 
