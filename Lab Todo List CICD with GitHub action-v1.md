@@ -1380,16 +1380,50 @@ start htmlcov/index.html  # Windows
 ```
 
 ## แนบรูปผลการทดลองการทดสอบระบบ
-```plaintext
-# แนบรูปผลการทดลองที่นี่
+![alt text](image.png)
 
-``` 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
-```plaintext
-# ตอบคำถามที่นี่
+```bash
 
+1. โค้ดฝั่งทดสอบ (Test Code)
+ 
+def test_root_endpoint(self, client):
+    """Test root endpoint returns API info"""
+    response = client.get('/')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert 'message' in data
+    assert 'version' in data
+    assert 'endpoints' in data
 
+2. โค้ดฝั่งแอปพลิเคชัน (Application Code) ที่คาดหวัง
+โค้ดนี้ควรจะอยู่ในไฟล์ที่จัดการ Routes ของ Flask เช่น app/routes.py
+from flask import Blueprint, jsonify
+
+main_bp = Blueprint('main', __name__)
+
+@main_bp.route('/')
+def index():
+    """แสดงข้อมูลพื้นฐานของ API"""
+    api_info = {
+        'message': 'Welcome to the Todo API',
+        'version': '1.0',
+        'endpoints': ['/api/todos', '/api/health']
+    }
+    return jsonify(api_info), 200
+```
+
+```python
+1. client.get('/'): โค้ดทดสอบใช้ client ซึ่งเป็นเครื่องมือจำลองการเรียกใช้งานเว็บเบราว์เซอร์ ส่งคำขอ (Request) แบบ GET ไปยัง Endpoint หลัก (/) ของแอปพลิเคชัน
+
+2. @main_bp.route('/'): แอปพลิเคชันฝั่งเซิร์ฟเวอร์ เมื่อได้รับการร้องขอที่ Path / จะเรียกใช้ฟังก์ชัน index()
+
+3. return jsonify(api_info), 200: ฟังก์ชัน index() สร้าง Dictionary ที่มีข้อมูล API แล้วแปลงเป็นรูปแบบ JSON และส่งกลับไปเป็นการตอบสนอง (Response) พร้อมกับสถานะ 200 OK
+
+4. assert response.status_code == 200: โค้ดทดสอบตรวจสอบว่าสถานะการตอบสนองที่ได้รับกลับมาคือ 200 จริงหรือไม่
+
+5. assert 'message' in data: โค้ดทดสอบตรวจสอบเพิ่มเติมว่าข้อมูล JSON ที่ได้รับกลับมานั้น มี Key ชื่อ message, version, และ endpoints ครบถ้วนตามที่คาดไว้
 ```
 
 
@@ -1728,12 +1762,13 @@ https://flask-todo-app.onrender.com
 - ถ้าชื่อซ้ำกัน Render จะเพิ่มตัวเลขต่อท้าย เช่น `flask-todo-app-1`
 
 **เพิ่ม RENDER_DEPLOY_HOOK_URL และ RENDER_APP_URL บน GitHub Repository**
-**ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงาน
-## บันทึกรูปผลการทำงาน
-```bash
-# บันทึกรูปผลการทำงานที่นี่
-``` 
+**ทำการ push ไปที่ GitHub Repository** แล้วตรวจสอบผลการทำงานี่ 
 
+<img width="1904" height="925" alt="image" src="https://github.com/user-attachments/assets/f6e67827-3016-4477-bee9-c96ee88ccfbe" />
+
+<img width="1919" height="925" alt="image" src="https://github.com/user-attachments/assets/b2746847-4dc8-4726-ac64-c1b997905fb4" />
+
+error ที่ผมเจอผมไม่สามารถทำ GitHub Actions ได้ในช่วง Deploy to Render แต่สามารถทำให้ Render Deploy ได้ ขึ้นว่า Live
 ---
 
 
@@ -1897,13 +1932,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
-- [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
-- [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- [🗸] Render Database สร้างเสร็จและสถานะ "Available"
+- [🗸] Render Web Service deploy สำเร็จและสถานะ "Live"
+- [✗] Railway Database และ Web Service ทำงานปกติ
+- [🗸] สร้าง GitHub Secrets ครบ 5 ตัว
+- [✗] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
+- [✗] URL ไม่มี `/` ท้าย
+- [✗] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2124,32 +2159,36 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
-- [ ] Deploy ไปยัง Railway สำเร็จ
-- [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- [🗸] สร้าง GitHub repository และ clone ลงเครื่อง
+- [🗸] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- [🗸] เขียน tests ที่ครอบคลุม code coverage > 80%
+- [🗸] สร้าง Dockerfile ที่ optimize แล้ว
+- [🗸] สร้าง docker-compose.yml ที่แยก services
+- [🗸] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- [🗸] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- [✗] Deploy ไปยัง Render สำเร็จ
+- [✗] Deploy ไปยัง Railway สำเร็จ
+- [✗] ทดสอบ API endpoints บน production
+- [✗] Health checks ทำงานถูกต้อง
+- [✗] Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
 
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+      - เพื่อแยกความรับผิดชอบแต่ละ container ทำหน้าที่เฉพาะของตัวเอง เพื่อให้ จัดการได้ง่ายขึ้น เพื่อให้ deployment และ maintenance เป็นอิสระ เช่น อัปเดตแอปโดยไม่กระทบฐานข้อมูล
    - Multi-stage build มีประโยชน์อย่างไร?
-
+   ทำให้ image เล็กปลอดภัย มีเฉพาะไฟล์ที่จำเป็น, แยกขั้นตอน build กับ run
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
-
+      - บอกว่า test ครอบคลุมโค้ดกี่เปอร์เซนต์ ช่วยหาส่วนที่ยังไม่ได้ทดสอบ แต่ coverage สูงไม่ได้แปลว่าไม่มีบั๊ก
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
+      - ใช้ตรวจว่าแอปยังทำงานปกติ ระบบจะ restart หรือหยุดส่ง traffic อัตโนมัติถ้ามีปัญหา
    - Render และ Railway มีความแตกต่างกันอย่่างไร?
+      - Render เหมาะกับ production เสถียร
+      - Railway ใช้งานง่าย เหมาะกับโปรเจกต์ทดลองหรือพัฒนาเบื้องต้น
 
 
 ---
