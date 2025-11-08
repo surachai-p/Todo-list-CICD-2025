@@ -1382,13 +1382,28 @@ start htmlcov/index.html  # Windows
 ## แนบรูปผลการทดลองการทดสอบระบบ
 ```plaintext
 # แนบรูปผลการทดลองที่นี่
+```
 
-``` 
+<img width="1143" height="1028" alt="Screenshot 2025-10-09 101225" src="https://github.com/user-attachments/assets/e02da306-0eed-41cf-b5bf-4629f2e273a5" />
+
+ 
 ## คำถามการทดลอง
 ให้จับคู่ Code ส่วนของการทดสอบ กับ Code การทำงาน มาอย่างน้อย 3 ฟังก์ชัน พร้อมอธิบายการทำงานของแต่ละกรณี
 ```plaintext
-# ตอบคำถามที่นี่
+1. ฟังก์ชัน add_task() (อยู่ใน app/routes.py)
+การทำงาน : ฟังก์ชันนี้เอาไว้รับข้อมูลงานใหม่จากผู้ใช้ (เช่น title และ description) ผ่าน POST request จากนั้นมันจะสร้าง task ใหม่ แล้วบันทึกลงฐานข้อมูล
+สุดท้ายจะส่งข้อมูล task ที่สร้างเสร็จกลับไปให้ผู้ใช้ พร้อม status code 201 (หมายถึงสร้างข้อมูลสำเร็จ)
+การทดสอบ : โค้ดทดสอบจะลองส่ง POST ไปที่ /tasks พร้อมข้อมูลตัวอย่าง แล้วตรวจสอบว่าได้ status code 201 กลับมาและข้อมูลที่ได้ (เช่น title และ description) ตรงกับที่ส่งไป
 
+2. ฟังก์ชัน get_tasks() (อยู่ใน app/routes.py)
+การทำงาน : ฟังก์ชันนี้เอาไว้ดึง รายการงานทั้งหมด ที่อยู่ในฐานข้อมูลแล้วส่งกลับไปในรูปแบบ JSON เป็น list (เหมือนลิสต์งานหลาย ๆ อัน)
+การทดสอบ : โค้ดทดสอบจะส่ง GET ไปที่ /tasks ตรวจสอบว่าได้ status code 200 (หมายถึงเรียกสำเร็จ) และข้อมูลที่กลับมามีจำนวนงานตรงกับที่มีในฐานข้อมูล
+
+3. ฟังก์ชัน create_app() (อยู่ใน app/__init__.py)
+การทำงาน : ฟังก์ชันนี้ใช้สำหรับสร้างแอป Flask หลัก มันจะตั้งค่าแอป, เชื่อมต่อฐานข้อมูล, และเพิ่ม routes (เส้นทาง API) เข้าไป
+เป็นเหมือน “ตัวเริ่มต้น” ของโปรเจกต์ Flask
+การทดสอบ: โค้ดทดสอบจะลองเรียก create_app() เพื่อดูว่าสร้างแอปได้จริงไหม แล้วลองเข้า endpoint เบื้องต้น เช่น / หรือ /tasks
+ตรวจสอบว่าไม่มี error เกิดขึ้น
 
 ```
 
@@ -1734,6 +1749,8 @@ https://flask-todo-app.onrender.com
 # บันทึกรูปผลการทำงานที่นี่
 ``` 
 
+<img width="1919" height="961" alt="image" src="https://github.com/user-attachments/assets/2eaa1246-618b-4adc-b8e7-f380f6e8a974" />
+
 ---
 
 
@@ -1897,13 +1914,13 @@ curl https://YOUR_RAILWAY_APP_URL/api/health
 
 ก่อน push code และ trigger GitHub Actions ให้ตรวจสอบ:
 
-- [ ] Render Database สร้างเสร็จและสถานะ "Available"
-- [ ] Render Web Service deploy สำเร็จและสถานะ "Live"
+- ✅ Render Database สร้างเสร็จและสถานะ "Available"
+- ✅ Render Web Service deploy สำเร็จและสถานะ "Live"
 - [ ] Railway Database และ Web Service ทำงานปกติ
-- [ ] สร้าง GitHub Secrets ครบ 5 ตัว
+- ✅ สร้าง GitHub Secrets ครบ 5 ตัว
 - [ ] ทดสอบ health endpoints ของทั้ง Render และ Railway ได้
-- [ ] URL ไม่มี `/` ท้าย
-- [ ] DATABASE_URL ใช้ Internal URL (สำหรับ Render)
+- ✅ URL ไม่มี `/` ท้าย
+- ✅ DATABASE_URL ใช้ Internal URL (สำหรับ Render)
 
 ---
 
@@ -2124,34 +2141,43 @@ docker-compose up -d
 
 ตรวจสอบว่าทำสำเร็จทุกข้อ:
 
-- [ ] สร้าง GitHub repository และ clone ลงเครื่อง
-- [ ] สร้าง Flask application ที่มี CRUD operations ครบถ้วน
-- [ ] เขียน tests ที่ครอบคลุม code coverage > 80%
-- [ ] สร้าง Dockerfile ที่ optimize แล้ว
-- [ ] สร้าง docker-compose.yml ที่แยก services
-- [ ] รัน application ด้วย Docker และทดสอบใน local สำเร็จ
-- [ ] สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
-- [ ] Deploy ไปยัง Render สำเร็จ
+- ✅ สร้าง GitHub repository และ clone ลงเครื่อง
+- ✅ สร้าง Flask application ที่มี CRUD operations ครบถ้วน
+- ✅ เขียน tests ที่ครอบคลุม code coverage > 80%
+- ✅ สร้าง Dockerfile ที่ optimize แล้ว
+- ✅ สร้าง docker-compose.yml ที่แยก services
+- ✅ รัน application ด้วย Docker และทดสอบใน local สำเร็จ
+- ✅ สร้าง GitHub Actions workflow ที่มีทั้ง CI และ CD
+- ✅ Deploy ไปยัง Render สำเร็จ
 - [ ] Deploy ไปยัง Railway สำเร็จ
 - [ ] ทดสอบ API endpoints บน production
-- [ ] Health checks ทำงานถูกต้อง
-- [ ] Auto-deployment ทำงานเมื่อ push code ใหม่
+- ✅ Health checks ทำงานถูกต้อง
+- ✅ Auto-deployment ทำงานเมื่อ push code ใหม่
 
 ### 10.2 คำถามทบทวน
 
-
+```
 1. **Docker Architecture**:
    - เหตุใดจึงต้องแยก database และ application เป็นคนละ containers ?
+      เพื่อให้ขยายระบบได้ง่ายและอิสระต่อกัน การแยก Container ทำให้เราสามารถจัดสรรทรัพยากร (CPU, RAM) ให้เหมาะสมกับภาระงานของแต่ละส่วนได้อย่างมีประสิทธิภาพ
+
    - Multi-stage build มีประโยชน์อย่างไร?
+      ช่วยทำให้ Docker Image (ไฟล์โปรแกรม) สุดท้าย มีขนาดเล็กและปลอดภัยขึ้น โดยทิ้งเครื่องมือที่ไม่จำเป็นออกไป เหลือไว้แค่โค้ดที่ต้องใช้งานจริง Dockerfile สะอาดและจัดการง่าย
 
 2. **Testing Strategy**:
    - การวัด code coverage มีความสำคัญอย่างไร?
+      เครื่องมือที่ช่วยชี้ให้รู้ว่าโค้ดส่วนไหนที่ยังไม่ได้ถูกเทสเพื่อให้เราไปหาจุดบอดที่อาจมีบั๊กซ่อนอยู่ และลดความเสี่ยงของโปรแกรม
+เป็นเครื่องมือที่มีประโยชน์มาก ในการค้นหาความเสี่ยงและส่วนที่ยังไม่ได้รับการทดสอบใน codebase
 
 3. **Deployment**:
    - Health check endpoint มีความสำคัญอย่างไร?
-   - Render และ Railway มีความแตกต่างกันอย่่างไร?
+      เปรียบเสมือนระบบที่คอยตรวจสุขภาพแอปของเราตลอดเวลา ถ้าพบว่าแอปป่วยหรือไม่ตอบสนอง ระบบจะสร้างตัวใหม่ขึ้นมาแทนให้เองอัตโนมัติทำให้เว็บไม่ล่ม
 
+   - Render และ Railway มีความแตกต่างกันอย่างไร?
+      Render: เหมือนคู่มือที่ชัดเจน เหมาะกับคนที่อยากได้ความยืดหยุ่นและความเสถียร ซึ่งปรับแต่งได้ละเอียด และใช้งานระยะยาว
+      Railway: เน้นความเร็วและอัตโนมัติ เน้นความง่าย ไม่ต้องตั้งค่าอะไรมาก ระบบจะตรวจจับ framework ให้อัตโนมัติ
 
+```
 ---
 
 **แหล่งข้อมูลเพิ่มเติม**:
